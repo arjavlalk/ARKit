@@ -1,5 +1,12 @@
 import type { ToolDef } from '../types';
 
+const loadSecMore = (name: 'PiiRedactor' | 'RsaKeyGenerator') => () =>
+  import('../tools/security/PrivacyMore').then((m) => ({ default: m[name] }));
+const loadImgRedact = (name: 'ImageRedactTool' | 'CodeToImageStudio') => () =>
+  import('../tools/images/ImageRedactAndCode').then((m) => ({ default: m[name] }));
+const loadPdfExtra = () => import('../tools/pdf/PdfExtraTools').then((m) => ({ default: m.PdfExtraTool }));
+const loadFinal = (name: 'BarcodeGenerator' | 'QrScannerTool' | 'TailwindColorMatcher' | 'MarkdownTableBuilder' | 'LoanAmortization' | 'ThreadSplitter') => () =>
+  import('../tools/utils/FinalBonusTools').then((m) => ({ default: m[name] }));
 const loadDevBonus = (name: 'LlmTokenEstimator' | 'JsonToTsZod' | 'JwtSignerTool' | 'OpenGraphPreviewer' | 'RobotsSitemapGen') => () =>
   import('../tools/dev/DevBonusTools').then((m) => ({ default: m[name] }));
 const loadImgBonus = (name: 'ImageBase64Tool' | 'SvgToJsxTool' | 'MemeGenerator' | 'ImageCompareSlider') => () =>
@@ -109,6 +116,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'img-base64', name: 'Image ↔ Base64 Data URI', description: 'Convert images to inline Base64 data URIs or decode back', category: 'images', icon: 'Binary', accepts: ['image'], load: loadImgBonus('ImageBase64Tool') },
   { id: 'meme-maker', name: 'Meme & Caption Maker', description: 'Add bold outlined top & bottom captions onto any image', category: 'images', icon: 'Type', accepts: ['image'], load: loadImgBonus('MemeGenerator') },
   { id: 'img-compare', name: 'Before / After Image Slider', description: 'Compare two images side-by-side with a draggable split bar', category: 'images', icon: 'Sliders', accepts: ['image'], load: loadImgBonus('ImageCompareSlider') },
+  { id: 'img-redact', name: 'Image Blur & Redact', description: 'Drag boxes to pixelate or black-out sensitive areas locally', category: 'images', icon: 'Eye', accepts: ['image'], load: loadImgRedact('ImageRedactTool') },
+  { id: 'code-to-image', name: 'Code-to-Image Studio', description: 'Turn code snippets into gradient-backed PNG cards', category: 'images', icon: 'Code2', load: loadImgRedact('CodeToImageStudio') },
 
   // ── PDF & DOCUMENTS ────────────────────────────────────
   { id: 'pdf-merge', name: 'Merge PDFs', description: 'Combine multiple PDFs in custom order locally', category: 'pdf', icon: 'Files', accepts: ['pdf'], featured: true, load: loadPdf('PdfMerge') },
@@ -131,6 +140,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'pdf-target-kb', name: 'Compress PDF to Target KB/MB', description: 'Shrink PDFs under 200 KB, 1 MB, or 2 MB upload limits', category: 'pdf', icon: 'Minimize2', accepts: ['pdf'], featured: true, load: loadPdfTarget('PdfTargetCompress') },
   { id: 'xlsx-to-pdf', name: 'Excel (.xlsx) to PDF', description: 'Parse .xlsx spreadsheets locally & save as printable PDF', category: 'pdf', icon: 'FileSpreadsheet', accepts: ['zip'], acceptExts: ['xlsx'], params: { mode: 'xlsx' }, load: loadPdfTarget('OfficeEpubToPdf') },
   { id: 'epub-to-pdf', name: 'EPUB eBook to PDF', description: 'Extract & render .epub chapters into a clean printable PDF', category: 'pdf', icon: 'FileText', accepts: ['zip'], acceptExts: ['epub'], params: { mode: 'epub' }, load: loadPdfTarget('OfficeEpubToPdf') },
+  { id: 'pdf-delete-blank', name: 'PDF Delete Blank Pages', description: 'Auto-detect & remove empty blank pages from scanned PDFs', category: 'pdf', icon: 'FileMinus2', accepts: ['pdf'], params: { mode: 'blank' }, load: loadPdfExtra },
+  { id: 'pdf-to-markdown', name: 'PDF to Markdown (.md)', description: 'Extract PDF document text as structured Markdown', category: 'pdf', icon: 'FileText', accepts: ['pdf'], params: { mode: 'markdown' }, load: loadPdfExtra },
 
   // ── DEVELOPER & CODE ───────────────────────────────────
   { id: 'json-format', name: 'JSON Formatter & Validator', description: 'Pretty-print, indent, and validate JSON locally', category: 'dev', icon: 'Braces', accepts: ['json', 'text'], params: { mode: 'json-format' }, featured: true, load: loadDev('CodeFormatter') },
@@ -208,6 +219,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'css-clip-path', name: 'CSS Clip-Path Generator', description: 'Design polygon clip-path shapes with live CSS output', category: 'design', icon: 'Scissors', load: loadDesignMore('CssClipPathTool') },
   { id: 'css-patterns', name: 'CSS Pattern Backgrounds', description: 'Generate pure-CSS dot, grid, stripe & checker patterns', category: 'design', icon: 'Grid3x3', load: loadDesignMore('CssPatternTool') },
   { id: 'svg-to-jsx', name: 'SVG → React JSX Component', description: 'Convert raw SVG markup into clean React TSX components', category: 'design', icon: 'Code2', accepts: ['svg'], load: loadImgBonus('SvgToJsxTool') },
+  { id: 'tailwind-matcher', name: 'Nearest Tailwind Color', description: 'Find the closest Tailwind CSS palette token for any HEX', category: 'design', icon: 'Palette', load: loadFinal('TailwindColorMatcher') },
 
   // ── TEXT & WRITING ─────────────────────────────────────
   { id: 'text-counter', name: 'Word & Readability Counter', description: 'Count words, chars, read/speak time & Flesch score', category: 'text', icon: 'AlignLeft', accepts: ['text', 'markdown'], load: loadText('TextCounter') },
@@ -223,6 +235,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'dedupe-lines', name: 'Remove Duplicate Lines', description: 'Strip duplicate & blank lines from lists quickly', category: 'text', icon: 'ListFilter', accepts: ['text'], load: loadText('LineCleaner') },
   { id: 'sort-lines', name: 'Sort & Number Lines', description: 'Alphabetically sort, reverse, shuffle or number lines', category: 'text', icon: 'ListOrdered', accepts: ['text'], load: loadText('LineCleaner') },
   { id: 'extract-emails', name: 'Email & URL Extractor', description: 'Pull all email addresses and links from messy text', category: 'text', icon: 'ScanSearch', accepts: ['text'], load: loadText('LineCleaner') },
+  { id: 'md-table-builder', name: 'Visual Markdown Table', description: 'Edit rows & columns in a grid and copy Markdown table', category: 'text', icon: 'Table', load: loadFinal('MarkdownTableBuilder') },
 
   // ── UTILITIES & CALCULATORS ────────────────────────────
   { id: 'qr-generator', name: 'QR Code Generator', description: 'Create colored QR codes for URLs & WiFi as PNG/SVG', category: 'utils', icon: 'QrCode', featured: true, load: loadUtil('QrGenerator') },
@@ -256,6 +269,9 @@ export const TOOLS: ToolDef[] = [
   { id: 'gb-to-mb', name: 'GB ↔ MB Storage Converter', description: 'Convert bytes, KB, MB, GB, TB & bits', category: 'utils', icon: 'HardDrive', params: { group: 'data' }, load: loadUnit },
   { id: 'expense-splitter', name: 'Group Expense Splitter', description: 'Calculate minimum transfers to settle shared trip/bill costs', category: 'utils', icon: 'DollarSign', load: loadUtilBonus('ExpenseSplitter') },
   { id: 'stopwatch-laps', name: 'Stopwatch & Lap Timer', description: 'Millisecond stopwatch with split lap history locally', category: 'utils', icon: 'Timer', load: loadUtilBonus('StopwatchTool') },
+  { id: 'barcode-gen', name: 'Barcode Generator (128)', description: 'Create scannable Code 128 barcodes as SVG locally', category: 'utils', icon: 'QrCode', load: loadFinal('BarcodeGenerator') },
+  { id: 'qr-scanner', name: 'QR & Barcode Reader', description: 'Decode QR codes & barcodes from images locally', category: 'utils', icon: 'ScanSearch', accepts: ['image'], load: loadFinal('QrScannerTool') },
+  { id: 'loan-amortization', name: 'Loan Amortization Table', description: 'Month-by-month principal vs. interest schedule + CSV', category: 'utils', icon: 'Landmark', load: loadFinal('LoanAmortization') },
 
   // ── SECURITY & PRIVACY ─────────────────────────────────
   { id: 'password-gen', name: 'Password Generator', description: 'Cryptographically random passwords with entropy bits', category: 'security', icon: 'KeyRound', featured: true, load: loadSec('PasswordGenerator') },
@@ -267,6 +283,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'totp-gen', name: 'TOTP 2FA Code Generator', description: 'Generate 6-digit RFC 6238 authenticator codes locally', category: 'security', icon: 'ShieldCheck', load: loadTotp },
   { id: 'bcrypt-gen', name: 'Bcrypt Hash & Verifier', description: 'Hash passwords with bcryptjs & verify matches locally', category: 'security', icon: 'KeyRound', load: loadDevMore('BcryptTool') },
   { id: 'privacy-inspector', name: 'Browser Privacy Inspector', description: 'See what user-agent, screen, CPU & APIs your browser exposes', category: 'security', icon: 'Eye', load: loadUtilBonus('BrowserPrivacyInspector') },
+  { id: 'pii-redactor', name: 'AI Prompt PII Redactor', description: 'Mask emails, phones, cards, SSNs & API keys before prompting', category: 'security', icon: 'Shield', accepts: ['text'], featured: true, load: loadSecMore('PiiRedactor') },
+  { id: 'rsa-keygen', name: 'RSA Key Pair Generator', description: 'Generate 2048/4096-bit PEM public & private keys locally', category: 'security', icon: 'KeyRound', load: loadSecMore('RsaKeyGenerator') },
 
   // ── MEDIA (AUDIO & VIDEO) ──────────────────────────────
   { id: 'audio-trim', name: 'Audio Trimmer & Editor', description: 'Visualize waveform, trim, adjust gain, fade & reverse WAV', category: 'media', icon: 'AudioWaveform', accepts: ['audio'], load: loadMedia('AudioWorkbench') },
@@ -302,7 +320,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'discord-emote', name: 'Discord Emote Optimizer', description: 'Resize & compress emotes under Discord’s 256 KB limit', category: 'social', icon: 'Smile', accepts: ['image'], params: { mode: 'discord' }, load: loadBiz('SocialCropPack') },
   { id: 'sticker-pack', name: 'LINE / TG / WA Sticker Maker', description: 'Batch resize, pad margins & export spec sticker ZIP packs', category: 'social', icon: 'Sparkles', accepts: ['image'], featured: true, load: loadImgPassport('StickerPackMaker') },
   { id: 'script-timer', name: 'Script Pacing Timer', description: 'Estimate spoken duration for Reels, YouTube & podcasts', category: 'social', icon: 'Mic', load: loadBiz('ScriptTimer') },
-  { id: 'social-char-counter', name: 'Social Limit Counter', description: 'Check live X, Instagram, YouTube, LinkedIn & TikTok limits', category: 'social', icon: 'AlignLeft', load: loadBizEx('SocialCharCounter') }
+  { id: 'social-char-counter', name: 'Social Limit Counter', description: 'Check live X, Instagram, YouTube, LinkedIn & TikTok limits', category: 'social', icon: 'AlignLeft', load: loadBizEx('SocialCharCounter') },
+  { id: 'thread-splitter', name: 'Social Thread Splitter', description: 'Break long text into numbered 280-char X / Threads posts', category: 'social', icon: 'AlignLeft', load: loadFinal('ThreadSplitter') }
 ];
 
 export const TOOL_MAP = new Map(TOOLS.map((t) => [t.id, t]));
