@@ -1,4 +1,5 @@
 import type { ToolDef } from '../types';
+import { PERMUTATION_TOOLS } from './permutations';
 
 const loadSecMore = (name: 'PiiRedactor' | 'RsaKeyGenerator') => () =>
   import('../tools/security/PrivacyMore').then((m) => ({ default: m[name] }));
@@ -74,7 +75,7 @@ const loadFiles = (name: 'ZipCreator' | 'ZipExtractor' | 'HexAndMagicTool' | 'Fi
 const loadBiz = (name: 'InvoiceBuilder' | 'SafeZonePreviewer' | 'SocialCropPack' | 'ScriptTimer' | 'UtmBuilder') => () =>
   import('../tools/business/BusinessTools').then((m) => ({ default: m[name] }));
 
-export const TOOLS: ToolDef[] = [
+const CORE_TOOLS: ToolDef[] = [
   // ── IMAGES ─────────────────────────────────────────────
   { id: 'img-convert', name: 'Image Converter', description: 'Convert images between PNG, JPG, WebP, BMP & ICO locally', category: 'images', icon: 'RefreshCw', accepts: ['image', 'svg'], keywords: ['convert', 'format', 'png', 'jpg', 'webp'], featured: true, load: loadImg('ImageEditor') },
   { id: 'img-compress', name: 'Image Compressor', description: 'Shrink file sizes with live quality slider & byte savings', category: 'images', icon: 'Minimize2', accepts: ['image'], params: { mode: 'compress', to: 'image/webp' }, keywords: ['compress', 'reduce', 'optimize', 'smaller'], featured: true, load: loadImg('ImageEditor') },
@@ -322,6 +323,12 @@ export const TOOLS: ToolDef[] = [
   { id: 'script-timer', name: 'Script Pacing Timer', description: 'Estimate spoken duration for Reels, YouTube & podcasts', category: 'social', icon: 'Mic', load: loadBiz('ScriptTimer') },
   { id: 'social-char-counter', name: 'Social Limit Counter', description: 'Check live X, Instagram, YouTube, LinkedIn & TikTok limits', category: 'social', icon: 'AlignLeft', load: loadBizEx('SocialCharCounter') },
   { id: 'thread-splitter', name: 'Social Thread Splitter', description: 'Break long text into numbered 280-char X / Threads posts', category: 'social', icon: 'AlignLeft', load: loadFinal('ThreadSplitter') }
+];
+
+const CORE_IDS = new Set(CORE_TOOLS.map((t) => t.id));
+export const TOOLS: ToolDef[] = [
+  ...CORE_TOOLS,
+  ...PERMUTATION_TOOLS.filter((t) => !CORE_IDS.has(t.id))
 ];
 
 export const TOOL_MAP = new Map(TOOLS.map((t) => [t.id, t]));
