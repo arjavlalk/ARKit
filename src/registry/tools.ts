@@ -1,5 +1,11 @@
 import type { ToolDef } from '../types';
 
+const loadDevBonus = (name: 'LlmTokenEstimator' | 'JsonToTsZod' | 'JwtSignerTool' | 'OpenGraphPreviewer' | 'RobotsSitemapGen') => () =>
+  import('../tools/dev/DevBonusTools').then((m) => ({ default: m[name] }));
+const loadImgBonus = (name: 'ImageBase64Tool' | 'SvgToJsxTool' | 'MemeGenerator' | 'ImageCompareSlider') => () =>
+  import('../tools/images/ImageBonusTools').then((m) => ({ default: m[name] }));
+const loadUtilBonus = (name: 'ExpenseSplitter' | 'StopwatchTool' | 'BrowserPrivacyInspector') => () =>
+  import('../tools/utils/UtilBonusTools').then((m) => ({ default: m[name] }));
 const loadImgPassport = (name: 'PassportGridMaker' | 'StickerPackMaker') => () =>
   import('../tools/images/PassportAndStickers').then((m) => ({ default: m[name] }));
 const loadPdfTarget = (name: 'PdfTargetCompress' | 'OfficeEpubToPdf') => () =>
@@ -100,6 +106,9 @@ export const TOOLS: ToolDef[] = [
   { id: 'img-exif', name: 'EXIF Viewer & Stripper', description: 'Inspect hidden metadata markers & export a clean copy', category: 'images', icon: 'Shield', accepts: ['image'], keywords: ['gps', 'metadata', 'privacy', 'scrub'], load: loadImgExtra('ImageExifTool') },
   { id: 'sprite-packer', name: 'Sprite Sheet Packer', description: 'Pack icons into one PNG sprite sheet with CSS classes', category: 'images', icon: 'Grid3x3', accepts: ['image'], load: loadImgExtra('SpriteSheetPacker') },
   { id: 'passport-grid', name: 'Passport & USCIS 2×2 4×6 Grid', description: 'Crop USCIS 2×2 / EU 35×45 mm photos onto a printable 4×6 sheet', category: 'images', icon: 'LayoutGrid', accepts: ['image'], featured: true, load: loadImgPassport('PassportGridMaker') },
+  { id: 'img-base64', name: 'Image ↔ Base64 Data URI', description: 'Convert images to inline Base64 data URIs or decode back', category: 'images', icon: 'Binary', accepts: ['image'], load: loadImgBonus('ImageBase64Tool') },
+  { id: 'meme-maker', name: 'Meme & Caption Maker', description: 'Add bold outlined top & bottom captions onto any image', category: 'images', icon: 'Type', accepts: ['image'], load: loadImgBonus('MemeGenerator') },
+  { id: 'img-compare', name: 'Before / After Image Slider', description: 'Compare two images side-by-side with a draggable split bar', category: 'images', icon: 'Sliders', accepts: ['image'], load: loadImgBonus('ImageCompareSlider') },
 
   // ── PDF & DOCUMENTS ────────────────────────────────────
   { id: 'pdf-merge', name: 'Merge PDFs', description: 'Combine multiple PDFs in custom order locally', category: 'pdf', icon: 'Files', accepts: ['pdf'], featured: true, load: loadPdf('PdfMerge') },
@@ -160,6 +169,11 @@ export const TOOLS: ToolDef[] = [
   { id: 'query-parser', name: 'URL Query String Parser', description: 'Break URL parameters into key-value pairs & JSON', category: 'dev', icon: 'Link2', load: loadDevMore('QueryStringTool') },
   { id: 'mcp-validator', name: 'MCP Config & Secret Scanner', description: 'Validate mcp.json for Claude/Cursor & catch leaked API keys', category: 'dev', icon: 'ShieldCheck', accepts: ['json'], featured: true, load: loadAiDev('McpConfigValidator') },
   { id: 'agents-md-gen', name: 'AGENTS.md & CLAUDE.md Gen', description: 'Build & convert AGENTS.md, CLAUDE.md, GEMINI.md & .cursorrules', category: 'dev', icon: 'FileCode2', featured: true, load: loadAiDev('AgentsMdGenerator') },
+  { id: 'llm-tokens', name: 'LLM Token & Cost Estimator', description: 'Estimate prompt tokens & API cost for GPT, Claude & Gemini', category: 'dev', icon: 'Calculator', accepts: ['text'], load: loadDevBonus('LlmTokenEstimator') },
+  { id: 'json-to-ts', name: 'JSON → TypeScript & Zod', description: 'Generate TypeScript interfaces or Zod schemas from JSON', category: 'dev', icon: 'Braces', accepts: ['json'], load: loadDevBonus('JsonToTsZod') },
+  { id: 'jwt-signer', name: 'JWT Signer (HS256)', description: 'Create & sign real HS256 JWT tokens locally via Web Crypto', category: 'dev', icon: 'KeyRound', load: loadDevBonus('JwtSignerTool') },
+  { id: 'og-preview', name: 'OpenGraph & Meta Previewer', description: 'Preview Google/social cards & generate HTML meta tags', category: 'dev', icon: 'Globe', load: loadDevBonus('OpenGraphPreviewer') },
+  { id: 'robots-sitemap', name: 'robots.txt & sitemap.xml Gen', description: 'Generate clean robots.txt & XML sitemaps for your domain', category: 'dev', icon: 'Server', load: loadDevBonus('RobotsSitemapGen') },
 
   // ── DATA & SPREADSHEETS ────────────────────────────────
   { id: 'csv-to-json', name: 'CSV to JSON', description: 'Parse CSV files into JSON with live table preview', category: 'data', icon: 'Table2', accepts: ['csv'], params: { mode: 'csv-to-json' }, featured: true, load: loadData('DataWorkbench') },
@@ -193,6 +207,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'type-scale', name: 'Modular Type Scale', description: 'Generate harmonic rem/px typography scales & CSS tokens', category: 'design', icon: 'Type', load: loadDesignEx('TypeScaleCalculator') },
   { id: 'css-clip-path', name: 'CSS Clip-Path Generator', description: 'Design polygon clip-path shapes with live CSS output', category: 'design', icon: 'Scissors', load: loadDesignMore('CssClipPathTool') },
   { id: 'css-patterns', name: 'CSS Pattern Backgrounds', description: 'Generate pure-CSS dot, grid, stripe & checker patterns', category: 'design', icon: 'Grid3x3', load: loadDesignMore('CssPatternTool') },
+  { id: 'svg-to-jsx', name: 'SVG → React JSX Component', description: 'Convert raw SVG markup into clean React TSX components', category: 'design', icon: 'Code2', accepts: ['svg'], load: loadImgBonus('SvgToJsxTool') },
 
   // ── TEXT & WRITING ─────────────────────────────────────
   { id: 'text-counter', name: 'Word & Readability Counter', description: 'Count words, chars, read/speak time & Flesch score', category: 'text', icon: 'AlignLeft', accepts: ['text', 'markdown'], load: loadText('TextCounter') },
@@ -239,6 +254,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'kg-to-lbs', name: 'KG ↔ Pounds Converter', description: 'Convert kilograms, grams, pounds & ounces', category: 'utils', icon: 'Scale', params: { group: 'weight' }, load: loadUnit },
   { id: 'c-to-f', name: 'Celsius ↔ Fahrenheit', description: 'Convert °C, °F, and Kelvin temperatures accurately', category: 'utils', icon: 'Thermometer', params: { group: 'temperature' }, load: loadUnit },
   { id: 'gb-to-mb', name: 'GB ↔ MB Storage Converter', description: 'Convert bytes, KB, MB, GB, TB & bits', category: 'utils', icon: 'HardDrive', params: { group: 'data' }, load: loadUnit },
+  { id: 'expense-splitter', name: 'Group Expense Splitter', description: 'Calculate minimum transfers to settle shared trip/bill costs', category: 'utils', icon: 'DollarSign', load: loadUtilBonus('ExpenseSplitter') },
+  { id: 'stopwatch-laps', name: 'Stopwatch & Lap Timer', description: 'Millisecond stopwatch with split lap history locally', category: 'utils', icon: 'Timer', load: loadUtilBonus('StopwatchTool') },
 
   // ── SECURITY & PRIVACY ─────────────────────────────────
   { id: 'password-gen', name: 'Password Generator', description: 'Cryptographically random passwords with entropy bits', category: 'security', icon: 'KeyRound', featured: true, load: loadSec('PasswordGenerator') },
@@ -249,6 +266,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'token-gen', name: 'API Token Generator', description: 'Generate prefixed hex or Base64URL secret keys', category: 'security', icon: 'Key', load: loadSec('TokenGenerator') },
   { id: 'totp-gen', name: 'TOTP 2FA Code Generator', description: 'Generate 6-digit RFC 6238 authenticator codes locally', category: 'security', icon: 'ShieldCheck', load: loadTotp },
   { id: 'bcrypt-gen', name: 'Bcrypt Hash & Verifier', description: 'Hash passwords with bcryptjs & verify matches locally', category: 'security', icon: 'KeyRound', load: loadDevMore('BcryptTool') },
+  { id: 'privacy-inspector', name: 'Browser Privacy Inspector', description: 'See what user-agent, screen, CPU & APIs your browser exposes', category: 'security', icon: 'Eye', load: loadUtilBonus('BrowserPrivacyInspector') },
 
   // ── MEDIA (AUDIO & VIDEO) ──────────────────────────────
   { id: 'audio-trim', name: 'Audio Trimmer & Editor', description: 'Visualize waveform, trim, adjust gain, fade & reverse WAV', category: 'media', icon: 'AudioWaveform', accepts: ['audio'], load: loadMedia('AudioWorkbench') },
