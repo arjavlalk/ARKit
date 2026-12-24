@@ -1,15 +1,16 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Clock,
+  Grid2x2,
   Home,
   Layers,
   Loader2,
   Menu,
-  Moon,
+  PanelLeftClose,
   Search,
   ShieldCheck,
   Star,
-  Sun,
   X
 } from 'lucide-react';
 import { CATEGORIES } from './registry/categories';
@@ -25,9 +26,12 @@ import type { CategoryId, ToolDef } from './types';
 
 type View =
   | { type: 'home' }
+  | { type: 'all' }
   | { type: 'category'; id: CategoryId }
   | { type: 'favorites' }
+  | { type: 'recent' }
   | { type: 'pipeline' }
+  | { type: 'privacy' }
   | { type: 'tool'; id: string; files?: File[]; text?: string };
 
 const lazyCache = new Map<string, React.LazyExoticComponent<React.ComponentType<import('./types').ToolProps>>>();
@@ -40,19 +44,59 @@ function getLazyTool(tool: ToolDef) {
   return comp;
 }
 
+const QUICK_ACTIONS: Array<{ id: string; label: string; dot: string }> = [
+  { id: 'img-filters', label: 'Photo Editor', dot: '#3b82f6' },
+  { id: 'pdf-reorder', label: 'PDF Editor', dot: '#ef4444' },
+  { id: 'pdf-flatten', label: 'Optimize PDF', dot: '#ef4444' },
+  { id: 'pdf-merge', label: 'Merge PDF', dot: '#ef4444' },
+  { id: 'token-gen', label: 'API Tokens', dot: '#8b5cf6' },
+  { id: 'img-compress', label: 'Image Compress', dot: '#3b82f6' },
+  { id: 'heic-converter', label: 'HEIC to JPG', dot: '#3b82f6' },
+  { id: 'safe-zone', label: 'Shorts Safe Zone', dot: '#ec4899' },
+  { id: 'docx-to-pdf', label: 'Word to PDF', dot: '#ef4444' },
+  { id: 'markdown-editor', label: 'LaTeX Editor', dot: '#eab308' },
+  { id: 'qr-generator', label: 'QR Code', dot: '#f97316' },
+  { id: 'json-format', label: 'JSON Format', dot: '#22c55e' }
+];
+
+const COMMON_TASKS: Array<{ id: string; label: string }> = [
+  { id: 'jpg-to-png', label: 'JPG to PNG' },
+  { id: 'png-to-jpg', label: 'PNG to JPG' },
+  { id: 'webp-to-jpg', label: 'WebP to JPG' },
+  { id: 'webp-to-png', label: 'WebP to PNG' },
+  { id: 'ai-bg-remover', label: 'Remove Background' },
+  { id: 'pdf-to-images', label: 'PDF to JPG' },
+  { id: 'pdf-to-text', label: 'PDF to Text' },
+  { id: 'svg-to-png', label: 'SVG to PNG' },
+  { id: 'safe-zone', label: 'Shorts / TikTok Safe Zone' },
+  { id: 'discord-emote', label: 'Discord Emote <256 KB' },
+  { id: 'subtitle-tool', label: 'Shift SRT Subtitles' },
+  { id: 'bcrypt-gen', label: 'Bcrypt Hash' }
+];
+
 export default function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => getStoredTheme());
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const stored = (() => { try { return localStorage.getItem('arkit:theme'); } catch { return null; } })();
+    if (stored === 'light' || stored === 'dark') return stored;
+    return 'dark';
+  });
   const [lang, setLang] = useState<string>(() => getStoredLang());
   const t = getLangStrings(lang);
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
   const [recent, setRecent] = useState<string[]>(() => getRecent());
   const [filterText, setFilterText] = useState('');
+
   const [view, setView] = useState<View>(() => {
     const hash = window.location.hash.replace(/^#\/?/, '');
     if (hash === 'pipeline') return { type: 'pipeline' };
     if (hash === 'favorites') return { type: 'favorites' };
+    if (hash === 'recent') return { type: 'recent' };
+    if (hash === 'all') return { type: 'all' };
+    if (hash === 'privacy') return { type: 'privacy' };
     if (hash.startsWith('cat/')) {
       const id = hash.slice(4) as CategoryId;
       if (CATEGORIES.some((c) => c.id === id)) return { type: 'category', id };
@@ -85,6 +129,9 @@ export default function App() {
       if (!h) setView({ type: 'home' });
       else if (h === 'pipeline') setView({ type: 'pipeline' });
       else if (h === 'favorites') setView({ type: 'favorites' });
+      else if (h === 'recent') setView({ type: 'recent' });
+      else if (h === 'all') setView({ type: 'all' });
+      else if (h === 'privacy') setView({ type: 'privacy' });
       else if (h.startsWith('cat/')) setView({ type: 'category', id: h.slice(4) as CategoryId });
       else if (h.startsWith('tool/') && TOOL_MAP.has(h.slice(5))) setView({ type: 'tool', id: h.slice(5) });
     };
@@ -106,8 +153,11 @@ export default function App() {
     setSidebarOpen(false);
     window.scrollTo({ top: 0 });
     if (next.type === 'home') window.location.hash = '';
+    else if (next.type === 'all') window.location.hash = '#/all';
     else if (next.type === 'pipeline') window.location.hash = '#/pipeline';
     else if (next.type === 'favorites') window.location.hash = '#/favorites';
+    else if (next.type === 'recent') window.location.hash = '#/recent';
+    else if (next.type === 'privacy') window.location.hash = '#/privacy';
     else if (next.type === 'category') window.location.hash = `#/cat/${next.id}`;
   };
 
@@ -132,68 +182,93 @@ export default function App() {
     ? CATEGORIES.find((c) => c.id === view.id)
     : undefined;
 
-  const filteredHomeTools = useMemo(() => {
+  const filteredAllTools = useMemo(() => {
     const q = filterText.trim().toLowerCase();
-    if (!q) return TOOLS;
-    return TOOLS.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        t.description.toLowerCase().includes(q) ||
-        (t.keywords || []).some((k) => k.toLowerCase().includes(q))
-    );
+    const list = q
+      ? TOOLS.filter(
+          (item) =>
+            item.name.toLowerCase().includes(q) ||
+            item.description.toLowerCase().includes(q) ||
+            (item.keywords || []).some((k) => k.toLowerCase().includes(q))
+        )
+      : TOOLS;
+    return [...list].sort((a, b) => a.name.localeCompare(b.name));
   }, [filterText]);
 
   const favTools = favorites.map((id) => TOOL_MAP.get(id)).filter((x): x is ToolDef => Boolean(x));
-  const recentTools = recent.slice(0, 6).map((id) => TOOL_MAP.get(id)).filter((x): x is ToolDef => Boolean(x));
+  const recentTools = recent.slice(0, 8).map((id) => TOOL_MAP.get(id)).filter((x): x is ToolDef => Boolean(x));
+  const newTools = [
+    'pdf-reorder', 'ai-bg-remover', 'bcrypt-gen', 'toml-to-json', 'xml-xpath', 'screen-recorder'
+  ].map((id) => TOOL_MAP.get(id)).filter((x): x is ToolDef => Boolean(x));
 
   const sidebarContent = (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-4 py-4">
-        <button type="button" onClick={() => navigate({ type: 'home' })} className="flex items-center gap-2.5 text-left">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
-            <svg viewBox="0 0 24 24" fill="none" className="h-4.5 w-4.5">
-              <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-              <path d="M12 12L20 7.5M12 12L4 7.5M12 12V21" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" opacity="0.85" />
-            </svg>
-          </div>
-          <div>
-            <span className="font-display text-base font-extrabold tracking-tight text-[var(--fg)]">ARKit</span>
-            <span className="ml-1.5 text-[10px] font-medium text-[var(--fg-subtle)]">{TOOLS.length} tools</span>
-          </div>
+    <div className="flex h-full flex-col bg-[var(--sidebar)]">
+      {/* Brand header */}
+      <div className="flex items-center justify-between px-3.5 py-3.5">
+        <button type="button" onClick={() => navigate({ type: 'home' })} className="flex items-center gap-2 text-left">
+          <span className="grid h-6 w-6 grid-cols-2 gap-0.5 rounded-md bg-[var(--surface-hover)] p-1">
+            <span className="rounded-[2px] bg-[#3b82f6]" />
+            <span className="rounded-[2px] bg-[#fde047]" />
+            <span className="rounded-[2px] bg-[#34d399]" />
+            <span className="rounded-[2px] bg-[#ec4899]" />
+          </span>
+          <span className="font-display text-[15px] font-bold tracking-tight text-[var(--fg)]">ARKit</span>
         </button>
-        <button type="button" onClick={() => setSidebarOpen(false)} className="rounded-lg p-1 text-[var(--fg-muted)] lg:hidden">
-          <X className="h-4 w-4" />
+        <button
+          type="button"
+          onClick={() => (sidebarOpen ? setSidebarOpen(false) : setSidebarCollapsed(true))}
+          className="rounded-md p-1 text-[var(--fg-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]"
+          title="Collapse sidebar"
+        >
+          {sidebarOpen ? <X className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </button>
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-5">
+      {/* Sidebar search box */}
+      <div className="px-3 pb-2.5">
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          className="flex w-full items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--fg-subtle)] hover:border-[var(--border-strong)]"
+        >
+          <span className="truncate">Search {TOOLS.length} tools...</span>
+          <kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 font-mono text-[10px]">⌘K</kbd>
+        </button>
+      </div>
+
+      <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 pb-4">
         <div className="space-y-0.5">
           {[
-            { active: view.type === 'home', label: t.allTools, icon: Home, onClick: () => navigate({ type: 'home' }) },
-            { active: view.type === 'pipeline', label: t.pipeline, icon: Layers, onClick: () => navigate({ type: 'pipeline' }) },
+            { active: view.type === 'home', label: 'Home', icon: Home, onClick: () => navigate({ type: 'home' }) },
+            { active: view.type === 'pipeline', label: 'Pipelines', icon: Layers, count: 2, onClick: () => navigate({ type: 'pipeline' }) },
+            { active: view.type === 'all', label: t.allTools, icon: Grid2x2, count: TOOLS.length, onClick: () => navigate({ type: 'all' }) },
+            { active: view.type === 'recent', label: 'Recent', icon: Clock, count: recent.length || undefined, onClick: () => navigate({ type: 'recent' }) },
             { active: view.type === 'favorites', label: t.favorites, icon: Star, count: favorites.length || undefined, onClick: () => navigate({ type: 'favorites' }) }
           ].map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={item.onClick}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                 item.active
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                  ? 'bg-[var(--fg)] text-[var(--bg)] font-semibold'
                   : 'text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
               }`}
             >
-              <span className="flex items-center gap-2.5">
-                <item.icon className="h-4 w-4" />
-                {item.label}
-              </span>
-              {item.count !== undefined && <span className="text-xs tabular-nums opacity-75">{item.count}</span>}
+              <span className="truncate">{item.label}</span>
+              {item.count !== undefined && (
+                <span className={`text-[11px] tabular-nums ${item.active ? 'opacity-80' : 'text-[var(--fg-subtle)]'}`}>
+                  {item.count}
+                </span>
+              )}
             </button>
           ))}
         </div>
 
         <div>
-          <p className="px-3 pb-1.5 text-[11px] font-semibold text-[var(--fg-subtle)]">Categories</p>
+          <p className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-[var(--fg-subtle)] uppercase">
+            Categories
+          </p>
           <div className="space-y-0.5">
             {CATEGORIES.map((cat) => {
               const active = view.type === 'category' ? view.id === cat.id : activeTool?.category === cat.id;
@@ -202,14 +277,14 @@ export default function App() {
                   key={cat.id}
                   type="button"
                   onClick={() => navigate({ type: 'category', id: cat.id })}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors ${
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] transition-colors ${
                     active
                       ? 'bg-[var(--surface-hover)] font-semibold text-[var(--fg)]'
-                      : 'font-medium text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
+                      : 'text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]'
                   }`}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <Icon name={cat.icon} className="h-4 w-4 shrink-0 opacity-85" />
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="h-2 w-2 shrink-0 rounded-[3px]" style={{ backgroundColor: cat.accent }} />
                     <span className="truncate">{cat.shortName}</span>
                   </span>
                   <span className="text-[11px] text-[var(--fg-subtle)] tabular-nums">{catCounts.get(cat.id) || 0}</span>
@@ -220,11 +295,13 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="border-t border-[var(--border)] p-3">
-        <div className="flex items-center gap-2 rounded-xl bg-[var(--local-soft)] px-3 py-2 text-xs text-[var(--local)]">
-          <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span className="font-medium">0 bytes uploaded. Runs locally.</span>
-        </div>
+      <div className="space-y-1 border-t border-[var(--border)] px-3 py-3 text-xs text-[var(--fg-muted)]">
+        <button type="button" onClick={() => navigate({ type: 'privacy' })} className="block w-full rounded px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">
+          Privacy Center
+        </button>
+        <a href="https://github.com/arjavlalk/ARKit" target="_blank" rel="noreferrer" className="block rounded px-1.5 py-1 hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">
+          GitHub Repo ↗
+        </a>
       </div>
     </div>
   );
@@ -234,15 +311,17 @@ export default function App() {
   return (
     <div className="flex h-full min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       {/* Desktop Sidebar */}
-      <aside className="no-print hidden w-64 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
-      </aside>
+      {!sidebarCollapsed && (
+        <aside className="no-print hidden w-56 shrink-0 border-r border-[var(--border)] lg:block">
+          <div className="sticky top-0 h-screen">{sidebarContent}</div>
+        </aside>
+      )}
 
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="no-print fixed inset-0 z-40 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 w-68 max-w-[82vw] border-r border-[var(--border)] bg-[var(--surface)] shadow-xl">
+          <div className="fixed inset-0 bg-black/60" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative z-10 w-64 max-w-[82vw] border-r border-[var(--border)] shadow-xl">
             {sidebarContent}
           </aside>
         </div>
@@ -251,32 +330,25 @@ export default function App() {
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 backdrop-blur-md sm:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <header className="no-print sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)]/95 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-2.5 text-xs font-medium text-[var(--fg-muted)]">
             <button
               type="button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open menu"
-              className="rounded-lg p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] lg:hidden"
+              onClick={() => (window.innerWidth < 1024 ? setSidebarOpen(true) : setSidebarCollapsed((v) => !v))}
+              aria-label="Toggle sidebar"
+              className="rounded-md p-1 text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="flex w-full max-w-md items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-1.5 text-sm text-[var(--fg-subtle)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-muted)]"
-            >
-              <span className="flex items-center gap-2 truncate">
-                <Search className="h-4 w-4 shrink-0" />
-                <span className="truncate">Search {TOOLS.length} tools...</span>
-              </span>
-              <kbd className="hidden rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--fg-subtle)] sm:inline">
-                Ctrl K
-              </kbd>
+            <button type="button" onClick={() => navigate({ type: 'home' })} className="font-semibold text-[var(--fg)]">
+              ARKit
             </button>
           </div>
 
           <div className="flex items-center gap-2">
+            <span className="hidden text-xs font-semibold text-[var(--local)] sm:inline">
+              100% Local · 0 Uploads
+            </span>
             <select
               aria-label="Language"
               value={lang}
@@ -284,119 +356,258 @@ export default function App() {
                 setLang(e.target.value);
                 setStoredLang(e.target.value);
               }}
-              className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-1.5 text-xs font-medium text-[var(--fg-muted)] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--fg-muted)] focus:outline-none"
             >
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>{l.label}</option>
               ))}
             </select>
-            <span className="hidden items-center gap-1.5 rounded-full border border-[var(--local-border)] bg-[var(--local-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--local)] md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--local)]" />
-              {t.localBadge}
-            </span>
             <button
               type="button"
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-              aria-label="Toggle dark mode"
-              className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-2 text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
+              onClick={() => setPaletteOpen(true)}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme((cur) => (cur === 'dark' ? 'light' : 'dark'))}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
+            >
+              Theme
             </button>
           </div>
         </header>
 
-        {/* Workspace Content */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        {/* Main Content */}
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-8 sm:py-9">
           {view.type === 'home' && (
-            <div className="space-y-8">
-              <section className="space-y-5">
-                <div className="max-w-2xl">
-                  <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[var(--fg)] sm:text-4xl">
-                    {t.heroTitle}
+            <div className="space-y-9">
+              {/* 2-Column Hero */}
+              <section className="grid items-start gap-7 lg:grid-cols-[1.15fr_0.85fr]">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-medium text-[var(--fg)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--local)]" />
+                      {TOOLS.length} Tools · Free Forever
+                    </span>
+                    <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[var(--fg-muted)]">
+                      0 Bytes Uploaded · Visual PDF Editor · 1-Click Pipelines
+                    </span>
+                  </div>
+
+                  <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--fg)] sm:text-[2.65rem]">
+                    {lang === 'en' ? (
+                      <>
+                        ARKit:{' '}
+                        <span className="inline-block rounded-md bg-[var(--highlight-bg)] px-2 py-0.5 text-[var(--highlight-fg)]">
+                          {TOOLS.length} Free Local Tools
+                        </span>{' '}
+                        in Your Browser.
+                      </>
+                    ) : (
+                      t.heroTitle
+                    )}
                   </h1>
-                  <p className="mt-2 text-[0.95rem] leading-relaxed text-[var(--fg-muted)]">
+
+                  <p className="max-w-xl text-sm leading-relaxed text-[var(--fg-muted)]">
                     {t.heroSub}
                   </p>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <button type="button" onClick={() => navigate({ type: 'all' })} className="ark-btn ark-btn-primary !text-xs">
+                      Browse all {TOOLS.length} tools
+                    </button>
+                    <button type="button" onClick={() => navigate({ type: 'pipeline' })} className="ark-btn ark-btn-secondary !text-xs">
+                      1-Click Pipelines →
+                    </button>
+                    <button type="button" onClick={() => navigate({ type: 'privacy' })} className="ark-btn ark-btn-secondary !text-xs">
+                      Verify zero-upload safety
+                    </button>
+                  </div>
                 </div>
-                <UniversalDropZone tools={TOOLS} onOpenToolWithFiles={(id, files) => openTool(id, { files })} />
+
+                <UniversalDropZone
+                  tools={TOOLS}
+                  onOpenToolWithFiles={(id, files) => openTool(id, { files })}
+                  onOpenToolWithText={(id, text) => openTool(id, { text })}
+                  onOpenSearch={() => setPaletteOpen(true)}
+                />
               </section>
 
-              {(favTools.length > 0 || recentTools.length > 0) && (
-                <section className="space-y-3">
-                  <h2 className="text-sm font-semibold text-[var(--fg)]">
-                    {favTools.length > 0 ? 'Quick Favorites' : 'Recently Used'}
-                  </h2>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {(favTools.length > 0 ? favTools : recentTools).slice(0, 6).map((t) => (
-                      <ToolCard key={t.id} tool={t} isFavorite={favorites.includes(t.id)} onToggleFavorite={toggleFav} onOpen={openTool} />
-                    ))}
-                  </div>
-                </section>
-              )}
+              {/* Quick Actions */}
+              <section className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[var(--fg)]">Quick actions</h2>
+                  <span className="text-[11px] text-[var(--fg-subtle)]">100% Free · Instant Launch · Zero Uploads</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_ACTIONS.map((qa) => (
+                    <button
+                      key={qa.id}
+                      type="button"
+                      onClick={() => openTool(qa.id)}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
+                    >
+                      <span className="h-2 w-2 rounded-[3px]" style={{ backgroundColor: qa.dot }} />
+                      {qa.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => navigate({ type: 'pipeline' })}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
+                  >
+                    <span className="h-2 w-2 rounded-[3px] bg-[var(--accent)]" />
+                    1-Click Pipelines →
+                  </button>
+                </div>
+              </section>
 
-              <section className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-xl font-bold tracking-tight text-[var(--fg)]">
-                    {t.browseAll}
-                  </h2>
-                  <div className="relative w-full sm:w-64">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-subtle)]" />
-                    <input
-                      value={filterText}
-                      onChange={(e) => setFilterText(e.target.value)}
-                      placeholder="Filter tools..."
-                      className="ark-input !py-1.5 !pl-8 text-xs"
-                    />
+              {/* Common Tasks */}
+              <section className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[var(--fg)]">Common tasks</h2>
+                  <span className="text-[11px] text-[var(--fg-subtle)]">Jump straight to exact format, media &amp; creator presets</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {COMMON_TASKS.map((ct) => (
+                    <button
+                      key={ct.id}
+                      type="button"
+                      onClick={() => openTool(ct.id)}
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]"
+                    >
+                      {ct.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Specialized / New Local Utilities */}
+              <section className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[var(--fg)]">Featured local utilities (100% zero-upload)</h2>
+                  <button type="button" onClick={() => navigate({ type: 'all' })} className="text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]">
+                    View full A–Z catalog →
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {newTools.map((tool) => {
+                    const cat = CATEGORIES.find((c) => c.id === tool.category);
+                    return (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        onClick={() => openTool(tool.id)}
+                        className="ark-panel flex flex-col p-4 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
+                      >
+                        <span className="inline-block w-fit rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--fg-muted)]">
+                          {cat?.shortName}
+                        </span>
+                        <h3 className="mt-2.5 text-sm font-bold text-[var(--fg)]">{tool.name}</h3>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--fg-muted)]">{tool.description}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Recently Used & Your Favorites 2-Column Row */}
+              <section className="grid gap-4 lg:grid-cols-2">
+                <div className="ark-panel p-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-bold text-[var(--fg)]">Recently used</h2>
+                    <button type="button" onClick={() => navigate({ type: 'recent' })} className="text-[11px] text-[var(--fg-muted)] hover:text-[var(--fg)]">
+                      All →
+                    </button>
                   </div>
+                  {recentTools.length === 0 ? (
+                    <p className="mt-3 text-xs text-[var(--fg-muted)]">Tools you open appear here automatically for quick 1-click access.</p>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {recentTools.map((rt) => (
+                        <button key={rt.id} type="button" onClick={() => openTool(rt.id)} className="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]">
+                          {rt.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* Category pill jump links */}
-                <div className="flex flex-wrap gap-1.5">
+                <div className="ark-panel p-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-bold text-[var(--fg)]">Your favorites</h2>
+                    <button type="button" onClick={() => navigate({ type: 'favorites' })} className="text-[11px] text-[var(--fg-muted)] hover:text-[var(--fg)]">
+                      Manage →
+                    </button>
+                  </div>
+                  {favTools.length === 0 ? (
+                    <p className="mt-3 text-xs text-[var(--fg-muted)]">Star any tool from its header bar to pin it here and to your sidebar for one-click access.</p>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {favTools.map((ft) => (
+                        <button key={ft.id} type="button" onClick={() => openTool(ft.id)} className="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]">
+                          ★ {ft.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* Browse All Categories 3-Column Colored-Top Grid */}
+              <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold tracking-tight text-[var(--fg)]">
+                    Browse all {CATEGORIES.length} categories ({TOOLS.length} free tools)
+                  </h2>
+                  <button type="button" onClick={() => navigate({ type: 'all' })} className="text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]">
+                    View full A–Z catalog →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                   {CATEGORIES.map((cat) => (
                     <button
                       key={cat.id}
                       type="button"
                       onClick={() => navigate({ type: 'category', id: cat.id })}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
+                      className="group relative flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
                     >
-                      <Icon name={cat.icon} className="h-3.5 w-3.5" />
-                      {cat.shortName}
+                      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: cat.accent }} />
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <h3 className="text-sm font-bold text-[var(--fg)]">{cat.name}</h3>
+                        <span className="text-xs font-semibold text-[var(--fg)] tabular-nums">{catCounts.get(cat.id) || 0} tools</span>
+                      </div>
+                      <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--fg-muted)]">{cat.description}</p>
+                      <span className="mt-3 text-xs font-medium text-[var(--fg-muted)] group-hover:text-[var(--fg)]">
+                        Open {cat.shortName} hub →
+                      </span>
                     </button>
                   ))}
                 </div>
-
-                <div className="space-y-9 pt-2">
-                  {CATEGORIES.map((cat) => {
-                    const list = filteredHomeTools.filter((t) => t.category === cat.id);
-                    if (list.length === 0) return null;
-                    return (
-                      <div key={cat.id} className="space-y-3">
-                        <div className="flex items-end justify-between gap-2 border-b border-[var(--border)] pb-2">
-                          <div>
-                            <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[var(--fg)]">
-                              <Icon name={cat.icon} className="h-4.5 w-4.5 text-[var(--accent)]" />
-                              {cat.name}
-                            </h3>
-                            <p className="text-xs text-[var(--fg-muted)]">{cat.description}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => navigate({ type: 'category', id: cat.id })}
-                            className="shrink-0 text-xs font-medium text-[var(--accent-text)] hover:underline"
-                          >
-                            View {list.length} →
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                          {list.slice(0, filterText ? 99 : 6).map((t) => (
-                            <ToolCard key={t.id} tool={t} isFavorite={favorites.includes(t.id)} onToggleFavorite={toggleFav} onOpen={openTool} />
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
               </section>
+            </div>
+          )}
+
+          {view.type === 'all' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="font-display text-2xl font-bold text-[var(--fg)]">All {TOOLS.length} Tools (A–Z)</h1>
+                  <p className="mt-0.5 text-xs text-[var(--fg-muted)]">Every tool runs locally inside your browser.</p>
+                </div>
+                <div className="relative w-full sm:w-72">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-subtle)]" />
+                  <input value={filterText} onChange={(e) => setFilterText(e.target.value)} placeholder="Filter tools..." className="ark-input !py-1.5 !pl-8 text-xs" />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredAllTools.map((tool) => (
+                  <ToolCard key={tool.id} tool={tool} isFavorite={favorites.includes(tool.id)} onToggleFavorite={toggleFav} onOpen={openTool} />
+                ))}
+              </div>
             </div>
           )}
 
@@ -404,17 +615,17 @@ export default function App() {
             <div className="space-y-6">
               <div>
                 <button type="button" onClick={() => navigate({ type: 'home' })} className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]">
-                  <ArrowLeft className="h-3.5 w-3.5" /> All Tools
+                  <ArrowLeft className="h-3.5 w-3.5" /> Home
                 </button>
                 <h1 className="flex items-center gap-2.5 font-display text-2xl font-bold tracking-tight text-[var(--fg)]">
-                  <Icon name={activeCat.icon} className="h-6 w-6 text-[var(--accent)]" />
+                  <span className="h-3 w-3 rounded-[4px]" style={{ backgroundColor: activeCat.accent }} />
                   {activeCat.name}
                 </h1>
                 <p className="mt-1 text-sm text-[var(--fg-muted)]">{activeCat.description}</p>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {TOOLS.filter((t) => t.category === activeCat.id).map((t) => (
-                  <ToolCard key={t.id} tool={t} isFavorite={favorites.includes(t.id)} onToggleFavorite={toggleFav} onOpen={openTool} />
+                {TOOLS.filter((tool) => tool.category === activeCat.id).map((tool) => (
+                  <ToolCard key={tool.id} tool={tool} isFavorite={favorites.includes(tool.id)} onToggleFavorite={toggleFav} onOpen={openTool} />
                 ))}
               </div>
             </div>
@@ -422,23 +633,44 @@ export default function App() {
 
           {view.type === 'favorites' && (
             <div className="space-y-5">
-              <div>
-                <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-[var(--fg)]">
-                  <Star className="h-6 w-6 text-amber-500" fill="currentColor" /> Favorites
-                </h1>
-                <p className="mt-1 text-sm text-[var(--fg-muted)]">Your starred tools saved locally in this browser.</p>
-              </div>
+              <h1 className="font-display text-2xl font-bold text-[var(--fg)]">Your Favorites</h1>
               {favTools.length === 0 ? (
-                <div className="ark-panel p-10 text-center text-sm text-[var(--fg-muted)]">
-                  No favorites yet. Hover any tool card and click the star icon to pin it here.
-                </div>
+                <div className="ark-panel p-10 text-center text-sm text-[var(--fg-muted)]">No favorites yet. Click the star icon on any tool to pin it here.</div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {favTools.map((t) => (
-                    <ToolCard key={t.id} tool={t} isFavorite onToggleFavorite={toggleFav} onOpen={openTool} />
-                  ))}
+                  {favTools.map((tool) => <ToolCard key={tool.id} tool={tool} isFavorite onToggleFavorite={toggleFav} onOpen={openTool} />)}
                 </div>
               )}
+            </div>
+          )}
+
+          {view.type === 'recent' && (
+            <div className="space-y-5">
+              <h1 className="font-display text-2xl font-bold text-[var(--fg)]">Recently Used</h1>
+              {recentTools.length === 0 ? (
+                <div className="ark-panel p-10 text-center text-sm text-[var(--fg-muted)]">No tools opened yet.</div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {recentTools.map((tool) => <ToolCard key={tool.id} tool={tool} isFavorite={favorites.includes(tool.id)} onToggleFavorite={toggleFav} onOpen={openTool} />)}
+                </div>
+              )}
+            </div>
+          )}
+
+          {view.type === 'privacy' && (
+            <div className="ark-panel max-w-2xl space-y-4 p-6">
+              <div className="flex items-center gap-2.5 text-[var(--local)]">
+                <ShieldCheck className="h-6 w-6" />
+                <h1 className="font-display text-xl font-bold text-[var(--fg)]">Zero-Upload Privacy Architecture</h1>
+              </div>
+              <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+                ARKit has no backend database, no file upload endpoints, and no user tracking. Every tool runs inside your browser tab using HTML5 Canvas, Web Crypto API, Web Audio API, pdf-lib, pdf.js, JSZip, and optional on-demand WASM engines.
+              </p>
+              <ul className="list-disc space-y-1.5 pl-5 text-xs text-[var(--fg-muted)]">
+                <li>Open your browser DevTools → Network tab while using any image, PDF, or encryption tool to verify 0 bytes are uploaded.</li>
+                <li>Favorites and recent history are stored only in your local <code className="font-mono">localStorage</code>.</li>
+                <li>Image exports via Canvas automatically strip hidden EXIF/GPS camera metadata.</li>
+              </ul>
             </div>
           )}
 
@@ -470,16 +702,14 @@ export default function App() {
                   </h1>
                   <p className="mt-1 text-sm text-[var(--fg-muted)]">{activeTool.description}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleFav(activeTool.id)}
-                    className="ark-btn ark-btn-secondary !px-3 !py-1.5 !text-xs"
-                  >
-                    <Star className={`h-3.5 w-3.5 ${favorites.includes(activeTool.id) ? 'text-amber-500' : ''}`} fill={favorites.includes(activeTool.id) ? 'currentColor' : 'none'} />
-                    {favorites.includes(activeTool.id) ? 'Starred' : 'Favorite'}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleFav(activeTool.id)}
+                  className="ark-btn ark-btn-secondary !px-3 !py-1.5 !text-xs"
+                >
+                  <Star className={`h-3.5 w-3.5 ${favorites.includes(activeTool.id) ? 'text-amber-500' : ''}`} fill={favorites.includes(activeTool.id) ? 'currentColor' : 'none'} />
+                  {favorites.includes(activeTool.id) ? 'Starred' : 'Favorite'}
+                </button>
               </div>
 
               <Suspense
@@ -499,14 +729,13 @@ export default function App() {
                 />
               </Suspense>
 
-              {/* Related tools */}
               <div className="no-print space-y-3 border-t border-[var(--border)] pt-6">
                 <h2 className="text-sm font-semibold text-[var(--fg)]">More in {activeCat?.name}</h2>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {TOOLS.filter((t) => t.category === activeTool.category && t.id !== activeTool.id)
+                  {TOOLS.filter((tool) => tool.category === activeTool.category && tool.id !== activeTool.id)
                     .slice(0, 6)
-                    .map((t) => (
-                      <ToolCard key={t.id} tool={t} isFavorite={favorites.includes(t.id)} onToggleFavorite={toggleFav} onOpen={openTool} />
+                    .map((tool) => (
+                      <ToolCard key={tool.id} tool={tool} isFavorite={favorites.includes(tool.id)} onToggleFavorite={toggleFav} onOpen={openTool} />
                     ))}
                 </div>
               </div>
@@ -514,8 +743,8 @@ export default function App() {
           )}
         </main>
 
-        <footer className="no-print border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 text-center text-xs text-[var(--fg-subtle)] sm:px-6">
-          ARKit · {TOOLS.length} client-side tools · 100% local in your browser · No accounts, no uploads, no tracking.
+        <footer className="no-print border-t border-[var(--border)] px-4 py-4 text-center text-xs text-[var(--fg-subtle)] sm:px-6">
+          ARKit · {TOOLS.length} client-side tools · 100% local in your browser · No accounts, no uploads.
         </footer>
       </div>
 
