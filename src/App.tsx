@@ -592,7 +592,9 @@ export default function App() {
                     >
                       <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: cat.accent }} />
                       <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <h3 className="text-sm font-bold text-[var(--fg)]">{cat.name}</h3>
+                        <h3 className="text-sm font-bold text-[var(--fg)]">
+                          {cat.id === 'utils' ? 'Utilities' : cat.id === 'images' ? 'Image tools' : cat.id === 'files' ? 'File tools' : `${cat.shortName} tools`}
+                        </h3>
                         <span className="text-xs font-semibold text-[var(--fg)] tabular-nums">{catCounts.get(cat.id) || 0} tools</span>
                       </div>
                       <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--fg-muted)]">{cat.description}</p>
