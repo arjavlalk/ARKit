@@ -20,6 +20,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { UniversalDropZone } from './components/UniversalDropZone';
 import { PipelineStudio } from './components/PipelineStudio';
 import { getFavorites, getRecent, getStoredTheme, pushRecent, setFavorites as saveFavs, setStoredTheme } from './lib/storage';
+import { getLangStrings, getStoredLang, LANGUAGES, setStoredLang } from './lib/i18n';
 import type { CategoryId, ToolDef } from './types';
 
 type View =
@@ -41,6 +42,8 @@ function getLazyTool(tool: ToolDef) {
 
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => getStoredTheme());
+  const [lang, setLang] = useState<string>(() => getStoredLang());
+  const t = getLangStrings(lang);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
@@ -166,9 +169,9 @@ export default function App() {
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-5">
         <div className="space-y-0.5">
           {[
-            { active: view.type === 'home', label: 'All Tools', icon: Home, onClick: () => navigate({ type: 'home' }) },
-            { active: view.type === 'pipeline', label: 'Pipeline Studio', icon: Layers, onClick: () => navigate({ type: 'pipeline' }) },
-            { active: view.type === 'favorites', label: 'Favorites', icon: Star, count: favorites.length || undefined, onClick: () => navigate({ type: 'favorites' }) }
+            { active: view.type === 'home', label: t.allTools, icon: Home, onClick: () => navigate({ type: 'home' }) },
+            { active: view.type === 'pipeline', label: t.pipeline, icon: Layers, onClick: () => navigate({ type: 'pipeline' }) },
+            { active: view.type === 'favorites', label: t.favorites, icon: Star, count: favorites.length || undefined, onClick: () => navigate({ type: 'favorites' }) }
           ].map((item) => (
             <button
               key={item.label}
@@ -274,9 +277,22 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <select
+              aria-label="Language"
+              value={lang}
+              onChange={(e) => {
+                setLang(e.target.value);
+                setStoredLang(e.target.value);
+              }}
+              className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-1.5 text-xs font-medium text-[var(--fg-muted)] focus:outline-none"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>{l.label}</option>
+              ))}
+            </select>
             <span className="hidden items-center gap-1.5 rounded-full border border-[var(--local-border)] bg-[var(--local-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--local)] md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--local)]" />
-              Local · Private
+              {t.localBadge}
             </span>
             <button
               type="button"
@@ -296,10 +312,10 @@ export default function App() {
               <section className="space-y-5">
                 <div className="max-w-2xl">
                   <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[var(--fg)] sm:text-4xl">
-                    Every file &amp; dev tool, right in your browser.
+                    {t.heroTitle}
                   </h1>
                   <p className="mt-2 text-[0.95rem] leading-relaxed text-[var(--fg-muted)]">
-                    Images, PDFs, code, data, CSS, writing, security, media, archives, and calculators. Fast, offline-ready, and zero uploads.
+                    {t.heroSub}
                   </p>
                 </div>
                 <UniversalDropZone tools={TOOLS} onOpenToolWithFiles={(id, files) => openTool(id, { files })} />
@@ -321,7 +337,7 @@ export default function App() {
               <section className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-display text-xl font-bold tracking-tight text-[var(--fg)]">
-                    Browse all tools
+                    {t.browseAll}
                   </h2>
                   <div className="relative w-full sm:w-64">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-subtle)]" />

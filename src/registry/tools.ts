@@ -6,6 +6,17 @@ const loadImgExtra = (name: 'ImageMockup' | 'CollageMaker' | 'AsciiArtTool' | 'I
   import('../tools/images/ImageExtras').then((m) => ({ default: m[name] }));
 const loadImgHeavy = (name: 'HeicConverter' | 'AiBgRemover') => () =>
   import('../tools/images/HeavyImageTools').then((m) => ({ default: m[name] }));
+const loadPdfVisual = (name: 'PdfVisualReorder' | 'DocxToPdf') => () =>
+  import('../tools/pdf/PdfVisualTools').then((m) => ({ default: m[name] }));
+const loadDevMore = (name: 'TomlTool' | 'BcryptTool' | 'GitignoreLicenseTool' | 'QueryStringTool') => () =>
+  import('../tools/dev/DevMore').then((m) => ({ default: m[name] }));
+const loadXpath = () => import('../tools/data/XmlXpathTool').then((m) => ({ default: m.XmlXpathTester }));
+const loadDesignMore = (name: 'CssClipPathTool' | 'CssPatternTool') => () =>
+  import('../tools/design/DesignMore').then((m) => ({ default: m[name] }));
+const loadMediaMore = (name: 'ScreenAudioRecorder' | 'BpmMetronomeTool') => () =>
+  import('../tools/media/MediaMore').then((m) => ({ default: m[name] }));
+const loadUtilMore = (name: 'RandomizerTool' | 'BusinessDaysCalc') => () =>
+  import('../tools/utils/UtilMore').then((m) => ({ default: m[name] }));
 const loadPdf = (name: 'PdfMerge' | 'PdfManipulate' | 'ImagesToPdf' | 'PdfSigner') => () =>
   import('../tools/pdf/PdfTools').then((m) => ({ default: m[name] }));
 const loadPdfRender = () => import('../tools/pdf/PdfRenderTools').then((m) => ({ default: m.PdfRenderTool }));
@@ -61,6 +72,15 @@ export const TOOLS: ToolDef[] = [
   { id: 'webp-to-png', name: 'WebP to PNG', description: 'Convert WebP files back to universal PNG', category: 'images', icon: 'ArrowRightLeft', accepts: ['image'], params: { to: 'image/png' }, load: loadImg('ImageEditor') },
   { id: 'svg-to-png', name: 'SVG to PNG', description: 'Rasterize vector SVG graphics to crisp PNG or JPG', category: 'images', icon: 'FileImage', accepts: ['svg'], params: { to: 'image/png' }, load: loadImg('ImageEditor') },
   { id: 'img-to-ico', name: 'Image to ICO', description: 'Export any square graphic as a browser .ico icon', category: 'images', icon: 'AppWindow', accepts: ['image', 'svg'], params: { to: 'image/x-icon' }, load: loadImg('ImageEditor') },
+  { id: 'webp-to-jpg', name: 'WebP to JPG', description: 'Convert WebP images into universal JPEG format', category: 'images', icon: 'ArrowRightLeft', accepts: ['image'], params: { to: 'image/jpeg' }, load: loadImg('ImageEditor') },
+  { id: 'bmp-to-png', name: 'BMP to PNG', description: 'Convert uncompressed BMP bitmaps to lossless PNG', category: 'images', icon: 'ArrowRightLeft', accepts: ['image'], params: { to: 'image/png' }, load: loadImg('ImageEditor') },
+  { id: 'bmp-to-jpg', name: 'BMP to JPG', description: 'Compress BMP bitmaps into lightweight JPEG images', category: 'images', icon: 'ArrowRightLeft', accepts: ['image'], params: { to: 'image/jpeg' }, load: loadImg('ImageEditor') },
+  { id: 'gif-to-png', name: 'GIF to PNG', description: 'Extract & convert GIF frames to crisp PNG', category: 'images', icon: 'ArrowRightLeft', accepts: ['image'], params: { to: 'image/png' }, load: loadImg('ImageEditor') },
+  { id: 'avif-to-png', name: 'AVIF to PNG', description: 'Decode AVIF photos into standard PNG format', category: 'images', icon: 'ArrowRightLeft', accepts: ['image'], params: { to: 'image/png' }, load: loadImg('ImageEditor') },
+  { id: 'avif-to-jpg', name: 'AVIF to JPG', description: 'Convert AVIF images to widely compatible JPG', category: 'images', icon: 'ArrowRightLeft', accepts: ['image'], params: { to: 'image/jpeg' }, load: loadImg('ImageEditor') },
+  { id: 'svg-to-webp', name: 'SVG to WebP', description: 'Rasterize SVG vector graphics directly into WebP', category: 'images', icon: 'FileImage', accepts: ['svg'], params: { to: 'image/webp' }, load: loadImg('ImageEditor') },
+  { id: 'img-blur', name: 'Image Blur & Soften', description: 'Apply smooth Gaussian blur to photos locally', category: 'images', icon: 'Sliders', accepts: ['image'], params: { mode: 'filters' }, load: loadImg('ImageEditor') },
+  { id: 'img-info', name: 'Image Dimensions Inspector', description: 'Check exact px size, aspect ratio & megapixels', category: 'images', icon: 'ScanSearch', accepts: ['image'], load: loadImgExtra('ImageExifTool') },
   { id: 'heic-converter', name: 'HEIC Converter', description: 'Convert iPhone .heic/.heif photos to JPG, PNG or WebP', category: 'images', icon: 'Smartphone', accepts: ['heic'], heavy: 'HEIC', keywords: ['iphone', 'heif', 'apple'], featured: true, load: loadImgHeavy('HeicConverter') },
   { id: 'ai-bg-remover', name: 'AI Background Remover', description: 'Cut out subjects locally in your browser with ONNX AI', category: 'images', icon: 'Sparkles', accepts: ['image'], heavy: 'AI', keywords: ['cutout', 'transparent', 'remove background', 'erase'], featured: true, load: loadImgHeavy('AiBgRemover') },
   { id: 'img-color-picker', name: 'Image Color Picker', description: 'Sample exact pixels and extract dominant color palettes', category: 'images', icon: 'Pipette', accepts: ['image'], load: loadImg('ImageColorPicker') },
@@ -88,6 +108,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'pdf-sign', name: 'Sign PDF', description: 'Draw your signature and stamp it onto any PDF page', category: 'pdf', icon: 'PenTool', accepts: ['pdf'], load: loadPdf('PdfSigner') },
   { id: 'pdf-to-images', name: 'PDF to Images', description: 'Render every PDF page as crisp PNG or JPG inside a ZIP', category: 'pdf', icon: 'Images', accepts: ['pdf'], params: { mode: 'images' }, load: loadPdfRender },
   { id: 'pdf-to-text', name: 'PDF to Text', description: 'Extract readable plain text from PDF documents', category: 'pdf', icon: 'FileText', accepts: ['pdf'], params: { mode: 'text' }, load: loadPdfRender },
+  { id: 'pdf-reorder', name: 'Reorder PDF Pages (Visual)', description: 'View page thumbnails, reorder, rotate & remove pages', category: 'pdf', icon: 'LayoutGrid', accepts: ['pdf'], featured: true, load: loadPdfVisual('PdfVisualReorder') },
+  { id: 'docx-to-pdf', name: 'Word (.docx) to PDF', description: 'Preview .docx documents locally & save as clean PDF', category: 'pdf', icon: 'FileText', accepts: ['zip'], acceptExts: ['docx'], load: loadPdfVisual('DocxToPdf') },
 
   // ── DEVELOPER & CODE ───────────────────────────────────
   { id: 'json-format', name: 'JSON Formatter & Validator', description: 'Pretty-print, indent, and validate JSON locally', category: 'dev', icon: 'Braces', accepts: ['json', 'text'], params: { mode: 'json-format' }, featured: true, load: loadDev('CodeFormatter') },
@@ -120,6 +142,10 @@ export const TOOLS: ToolDef[] = [
   { id: 'chmod-calc', name: 'Chmod Calculator', description: 'Interactive Unix permission checkboxes ↔ octal', category: 'dev', icon: 'Lock', load: loadDevEx('ChmodCalculator') },
   { id: 'env-validator', name: '.env Validator & JSON', description: 'Catch duplicate or empty .env keys & export JSON', category: 'dev', icon: 'FileCheck', accepts: ['text'], load: loadDevEx('EnvValidator') },
   { id: 'http-status', name: 'HTTP Status Reference', description: 'Searchable cheatsheet for 2xx, 3xx, 4xx & 5xx codes', category: 'dev', icon: 'Server', load: loadDevEx('HttpStatusRef') },
+  { id: 'toml-to-json', name: 'TOML to JSON', description: 'Parse TOML configuration files into formatted JSON', category: 'dev', icon: 'FileCode2', accepts: ['text'], params: { dir: 'toml-to-json' }, load: loadDevMore('TomlTool') },
+  { id: 'json-to-toml', name: 'JSON to TOML', description: 'Convert JSON objects into clean TOML configs', category: 'dev', icon: 'FileCode', accepts: ['json'], params: { dir: 'json-to-toml' }, load: loadDevMore('TomlTool') },
+  { id: 'gitignore-gen', name: '.gitignore & License Gen', description: 'Generate Node, Next.js, Python .gitignore & MIT/Apache', category: 'dev', icon: 'FileText', load: loadDevMore('GitignoreLicenseTool') },
+  { id: 'query-parser', name: 'URL Query String Parser', description: 'Break URL parameters into key-value pairs & JSON', category: 'dev', icon: 'Link2', load: loadDevMore('QueryStringTool') },
 
   // ── DATA & SPREADSHEETS ────────────────────────────────
   { id: 'csv-to-json', name: 'CSV to JSON', description: 'Parse CSV files into JSON with live table preview', category: 'data', icon: 'Table2', accepts: ['csv'], params: { mode: 'csv-to-json' }, featured: true, load: loadData('DataWorkbench') },
@@ -136,6 +162,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'jsonpath-tester', name: 'JSONPath Query Tester', description: 'Query nested JSON arrays & objects with JSONPath', category: 'data', icon: 'ScanSearch', accepts: ['json'], load: loadDataEx('JsonPathTester') },
   { id: 'json-schema', name: 'JSON Schema Validator', description: 'Validate JSON payloads against a JSON Schema locally', category: 'data', icon: 'FileCheck', accepts: ['json'], load: loadDataEx('JsonSchemaValidator') },
   { id: 'json-diff', name: 'JSON Structural Diff', description: 'Compare two JSON documents by key, type & value', category: 'data', icon: 'GitCompare', accepts: ['json'], load: loadDataEx('JsonDiffTool') },
+  { id: 'xml-xpath', name: 'XML XPath Tester', description: 'Run XPath queries against XML documents in browser', category: 'data', icon: 'Code2', accepts: ['xml'], load: loadXpath },
 
   // ── DESIGN & CSS ───────────────────────────────────────
   { id: 'color-converter', name: 'Color & OKLCH Converter', description: 'Convert HEX, RGB, HSL, OKLCH, CMYK + harmonies', category: 'design', icon: 'Palette', featured: true, load: loadDesign('ColorConverter') },
@@ -150,6 +177,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'color-blindness', name: 'Color-Blindness Simulator', description: 'Preview palettes under Protanopia, Deuteranopia & more', category: 'design', icon: 'Eye', load: loadDesignEx('ColorBlindnessSim') },
   { id: 'flex-grid', name: 'Flexbox & Grid Playground', description: 'Interactive CSS Flex & Grid layout builder with live code', category: 'design', icon: 'LayoutGrid', load: loadDesignEx('FlexGridPlayground') },
   { id: 'type-scale', name: 'Modular Type Scale', description: 'Generate harmonic rem/px typography scales & CSS tokens', category: 'design', icon: 'Type', load: loadDesignEx('TypeScaleCalculator') },
+  { id: 'css-clip-path', name: 'CSS Clip-Path Generator', description: 'Design polygon clip-path shapes with live CSS output', category: 'design', icon: 'Scissors', load: loadDesignMore('CssClipPathTool') },
+  { id: 'css-patterns', name: 'CSS Pattern Backgrounds', description: 'Generate pure-CSS dot, grid, stripe & checker patterns', category: 'design', icon: 'Grid3x3', load: loadDesignMore('CssPatternTool') },
 
   // ── TEXT & WRITING ─────────────────────────────────────
   { id: 'text-counter', name: 'Word & Readability Counter', description: 'Count words, chars, read/speak time & Flesch score', category: 'text', icon: 'AlignLeft', accepts: ['text', 'markdown'], load: loadText('TextCounter') },
@@ -161,6 +190,10 @@ export const TOOLS: ToolDef[] = [
   { id: 'rot13', name: 'ROT13 Cipher', description: 'Encode or decode ROT13 rotated text instantly', category: 'text', icon: 'Shuffle', params: { mode: 'rot13' }, load: loadText('TextCipherTool') },
   { id: 'caesar-cipher', name: 'Caesar Shift Cipher', description: 'Shift alphabet letters by any custom key (1–25)', category: 'text', icon: 'Key', params: { mode: 'caesar' }, load: loadText('TextCipherTool') },
   { id: 'morse-code', name: 'Morse Code Converter', description: 'Translate plain text into Morse dots and dashes', category: 'text', icon: 'Radio', params: { mode: 'morse' }, load: loadText('TextCipherTool') },
+  { id: 'slug-gen', name: 'URL Slug Generator', description: 'Turn any heading or phrase into clean URL slugs', category: 'text', icon: 'Link2', load: loadText('CaseConverter') },
+  { id: 'dedupe-lines', name: 'Remove Duplicate Lines', description: 'Strip duplicate & blank lines from lists quickly', category: 'text', icon: 'ListFilter', accepts: ['text'], load: loadText('LineCleaner') },
+  { id: 'sort-lines', name: 'Sort & Number Lines', description: 'Alphabetically sort, reverse, shuffle or number lines', category: 'text', icon: 'ListOrdered', accepts: ['text'], load: loadText('LineCleaner') },
+  { id: 'extract-emails', name: 'Email & URL Extractor', description: 'Pull all email addresses and links from messy text', category: 'text', icon: 'ScanSearch', accepts: ['text'], load: loadText('LineCleaner') },
 
   // ── UTILITIES & CALCULATORS ────────────────────────────
   { id: 'qr-generator', name: 'QR Code Generator', description: 'Create colored QR codes for URLs & WiFi as PNG/SVG', category: 'utils', icon: 'QrCode', featured: true, load: loadUtil('QrGenerator') },
@@ -186,6 +219,12 @@ export const TOOLS: ToolDef[] = [
   { id: 'scientific-calc', name: 'Scientific Calculator', description: 'Safe math expression evaluator (trig, logs, powers)', category: 'utils', icon: 'Calculator', load: loadUtilEx('ScientificCalc') },
   { id: 'percent-calc', name: 'Percentage & Tip Splitter', description: 'Calculate % of, discounts, tips & per-person splits', category: 'utils', icon: 'Percent', load: loadUtilEx('PercentCalc') },
   { id: 'date-age-calc', name: 'Date Diff & Age Calculator', description: 'Exact years, months, days & hours between two dates', category: 'utils', icon: 'Clock', load: loadUtilEx('DateAgeCalc') },
+  { id: 'business-days', name: 'Business Days Calculator', description: 'Add working days skipping weekends cleanly', category: 'utils', icon: 'Clock', load: loadUtilMore('BusinessDaysCalc') },
+  { id: 'random-picker', name: 'Random Number, Dice & Coin', description: 'Roll D6 dice, flip coins, or pick random numbers', category: 'utils', icon: 'Shuffle', load: loadUtilMore('RandomizerTool') },
+  { id: 'm-to-ft', name: 'Meters ↔ Feet Converter', description: 'Quick length conversion between meters, feet & inches', category: 'utils', icon: 'Ruler', params: { group: 'length' }, load: loadUnit },
+  { id: 'kg-to-lbs', name: 'KG ↔ Pounds Converter', description: 'Convert kilograms, grams, pounds & ounces', category: 'utils', icon: 'Scale', params: { group: 'weight' }, load: loadUnit },
+  { id: 'c-to-f', name: 'Celsius ↔ Fahrenheit', description: 'Convert °C, °F, and Kelvin temperatures accurately', category: 'utils', icon: 'Thermometer', params: { group: 'temperature' }, load: loadUnit },
+  { id: 'gb-to-mb', name: 'GB ↔ MB Storage Converter', description: 'Convert bytes, KB, MB, GB, TB & bits', category: 'utils', icon: 'HardDrive', params: { group: 'data' }, load: loadUnit },
 
   // ── SECURITY & PRIVACY ─────────────────────────────────
   { id: 'password-gen', name: 'Password Generator', description: 'Cryptographically random passwords with entropy bits', category: 'security', icon: 'KeyRound', featured: true, load: loadSec('PasswordGenerator') },
@@ -195,6 +234,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'aes-file', name: 'AES-256 File Encryptor', description: 'Lock or unlock any local file as .arkenc safely', category: 'security', icon: 'FileLock2', accepts: ['any'], load: loadSec('AesFileTool') },
   { id: 'token-gen', name: 'API Token Generator', description: 'Generate prefixed hex or Base64URL secret keys', category: 'security', icon: 'Key', load: loadSec('TokenGenerator') },
   { id: 'totp-gen', name: 'TOTP 2FA Code Generator', description: 'Generate 6-digit RFC 6238 authenticator codes locally', category: 'security', icon: 'ShieldCheck', load: loadTotp },
+  { id: 'bcrypt-gen', name: 'Bcrypt Hash & Verifier', description: 'Hash passwords with bcryptjs & verify matches locally', category: 'security', icon: 'KeyRound', load: loadDevMore('BcryptTool') },
 
   // ── MEDIA (AUDIO & VIDEO) ──────────────────────────────
   { id: 'audio-trim', name: 'Audio Trimmer & Editor', description: 'Visualize waveform, trim, adjust gain, fade & reverse WAV', category: 'media', icon: 'AudioWaveform', accepts: ['audio'], load: loadMedia('AudioWorkbench') },
@@ -203,6 +243,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'video-frames', name: 'Video Frame Extractor', description: 'Scrub any video & capture full-res PNG frames or ZIP', category: 'media', icon: 'Film', accepts: ['video'], load: loadMedia('VideoFrameExtractor') },
   { id: 'subtitle-tool', name: 'SRT / VTT Subtitle Tool', description: 'Convert formats, shift timing offset or strip timestamps', category: 'media', icon: 'Subtitles', accepts: ['subtitle', 'text'], load: loadMedia('SubtitleTool') },
   { id: 'aspect-ratio', name: 'Aspect Ratio Calculator', description: 'Simplify ratios & compute exact proportional resize dims', category: 'media', icon: 'Maximize', load: loadMedia('AspectRatioCalc') },
+  { id: 'screen-recorder', name: 'Screen & Voice Recorder', description: 'Record screen or mic locally and save as WebM', category: 'media', icon: 'Mic', load: loadMediaMore('ScreenAudioRecorder') },
+  { id: 'bpm-metronome', name: 'BPM Tapper & Metronome', description: 'Tap tempo to find BPM or practice with Web Audio click', category: 'media', icon: 'Volume2', load: loadMediaMore('BpmMetronomeTool') },
 
   // ── FILES & ARCHIVES ───────────────────────────────────
   { id: 'zip-creator', name: 'ZIP Creator', description: 'Bundle multiple files into a compressed .zip archive', category: 'files', icon: 'FolderArchive', accepts: ['any'], load: loadFiles('ZipCreator') },
