@@ -223,11 +223,11 @@ export default function App() {
       {/* Brand header */}
       <div className="flex items-center justify-between px-3.5 py-3.5">
         <button type="button" onClick={() => navigate({ type: 'home' })} className="flex items-center gap-2 text-left">
-          <span className="grid h-6 w-6 grid-cols-2 gap-0.5 rounded-md bg-[var(--surface-hover)] p-1">
-            <span className="rounded-[2px] bg-[#3b82f6]" />
-            <span className="rounded-[2px] bg-[#fde047]" />
-            <span className="rounded-[2px] bg-[#34d399]" />
-            <span className="rounded-[2px] bg-[#ec4899]" />
+          <span className="grid h-6 w-6 grid-cols-2 gap-1 p-0.5">
+            <span className="rounded-[3px] bg-[#3b82f6]" />
+            <span className="rounded-[3px] bg-[#fde047]" />
+            <span className="rounded-[3px] bg-[#34d399]" />
+            <span className="rounded-[3px] bg-[#ec4899]" />
           </span>
           <span className="font-display text-[15px] font-bold tracking-tight text-[var(--fg)]">ARKit</span>
         </button>
