@@ -32,6 +32,9 @@ type View =
   | { type: 'recent' }
   | { type: 'pipeline' }
   | { type: 'privacy' }
+  | { type: 'about' }
+  | { type: 'changelog' }
+  | { type: 'settings' }
   | { type: 'tool'; id: string; files?: File[]; text?: string };
 
 const lazyCache = new Map<string, React.LazyExoticComponent<React.ComponentType<import('./types').ToolProps>>>();
@@ -47,16 +50,18 @@ function getLazyTool(tool: ToolDef) {
 const QUICK_ACTIONS: Array<{ id: string; label: string; dot: string }> = [
   { id: 'img-filters', label: 'Photo Editor', dot: '#3b82f6' },
   { id: 'pdf-reorder', label: 'PDF Editor', dot: '#ef4444' },
-  { id: 'pdf-flatten', label: 'Optimize PDF', dot: '#ef4444' },
+  { id: 'pdf-target-kb', label: 'PDF to 2 MB', dot: '#ef4444' },
   { id: 'pdf-merge', label: 'Merge PDF', dot: '#ef4444' },
-  { id: 'token-gen', label: 'API Tokens', dot: '#8b5cf6' },
+  { id: 'passport-grid', label: 'Passport 4×6 Grid', dot: '#3b82f6' },
+  { id: 'mcp-validator', label: 'MCP Validator', dot: '#818cf8' },
   { id: 'img-compress', label: 'Image Compress', dot: '#3b82f6' },
   { id: 'heic-converter', label: 'HEIC to JPG', dot: '#3b82f6' },
-  { id: 'safe-zone', label: 'Shorts Safe Zone', dot: '#ec4899' },
-  { id: 'docx-to-pdf', label: 'Word to PDF', dot: '#ef4444' },
+  { id: 'safe-zone', label: 'Shorts Safe Zone', dot: '#f43f5e' },
+  { id: 'xlsx-to-pdf', label: 'Excel to PDF', dot: '#ef4444' },
+  { id: 'epub-to-pdf', label: 'EPUB to PDF', dot: '#ef4444' },
   { id: 'markdown-editor', label: 'LaTeX Editor', dot: '#eab308' },
   { id: 'qr-generator', label: 'QR Code', dot: '#f97316' },
-  { id: 'json-format', label: 'JSON Format', dot: '#22c55e' }
+  { id: 'json-format', label: 'JSON Format', dot: '#84cc16' }
 ];
 
 const COMMON_TASKS: Array<{ id: string; label: string }> = [
@@ -65,13 +70,16 @@ const COMMON_TASKS: Array<{ id: string; label: string }> = [
   { id: 'webp-to-jpg', label: 'WebP to JPG' },
   { id: 'webp-to-png', label: 'WebP to PNG' },
   { id: 'ai-bg-remover', label: 'Remove Background' },
+  { id: 'passport-grid', label: 'USCIS 2×2 Passport Grid' },
+  { id: 'pdf-target-kb', label: 'Compress PDF to 2 MB' },
   { id: 'pdf-to-images', label: 'PDF to JPG' },
   { id: 'pdf-to-text', label: 'PDF to Text' },
   { id: 'svg-to-png', label: 'SVG to PNG' },
+  { id: 'mcp-validator', label: 'Validate mcp.json' },
   { id: 'safe-zone', label: 'Shorts / TikTok Safe Zone' },
   { id: 'discord-emote', label: 'Discord Emote <256 KB' },
-  { id: 'subtitle-tool', label: 'Shift SRT Subtitles' },
-  { id: 'bcrypt-gen', label: 'Bcrypt Hash' }
+  { id: 'sticker-pack', label: 'LINE 370×320 Stickers' },
+  { id: 'subtitle-tool', label: 'Shift SRT Subtitles' }
 ];
 
 export default function App() {
@@ -97,6 +105,9 @@ export default function App() {
     if (hash === 'recent') return { type: 'recent' };
     if (hash === 'all') return { type: 'all' };
     if (hash === 'privacy') return { type: 'privacy' };
+    if (hash === 'about') return { type: 'about' };
+    if (hash === 'changelog') return { type: 'changelog' };
+    if (hash === 'settings') return { type: 'settings' };
     if (hash.startsWith('cat/')) {
       const id = hash.slice(4) as CategoryId;
       if (CATEGORIES.some((c) => c.id === id)) return { type: 'category', id };
@@ -132,6 +143,9 @@ export default function App() {
       else if (h === 'recent') setView({ type: 'recent' });
       else if (h === 'all') setView({ type: 'all' });
       else if (h === 'privacy') setView({ type: 'privacy' });
+      else if (h === 'about') setView({ type: 'about' });
+      else if (h === 'changelog') setView({ type: 'changelog' });
+      else if (h === 'settings') setView({ type: 'settings' });
       else if (h.startsWith('cat/')) setView({ type: 'category', id: h.slice(4) as CategoryId });
       else if (h.startsWith('tool/') && TOOL_MAP.has(h.slice(5))) setView({ type: 'tool', id: h.slice(5) });
     };
@@ -158,6 +172,9 @@ export default function App() {
     else if (next.type === 'favorites') window.location.hash = '#/favorites';
     else if (next.type === 'recent') window.location.hash = '#/recent';
     else if (next.type === 'privacy') window.location.hash = '#/privacy';
+    else if (next.type === 'about') window.location.hash = '#/about';
+    else if (next.type === 'changelog') window.location.hash = '#/changelog';
+    else if (next.type === 'settings') window.location.hash = '#/settings';
     else if (next.type === 'category') window.location.hash = `#/cat/${next.id}`;
   };
 
@@ -198,7 +215,7 @@ export default function App() {
   const favTools = favorites.map((id) => TOOL_MAP.get(id)).filter((x): x is ToolDef => Boolean(x));
   const recentTools = recent.slice(0, 8).map((id) => TOOL_MAP.get(id)).filter((x): x is ToolDef => Boolean(x));
   const newTools = [
-    'pdf-reorder', 'ai-bg-remover', 'bcrypt-gen', 'toml-to-json', 'xml-xpath', 'screen-recorder'
+    'passport-grid', 'pdf-target-kb', 'mcp-validator', 'agents-md-gen', 'sticker-pack', 'ats-resume'
   ].map((id) => TOOL_MAP.get(id)).filter((x): x is ToolDef => Boolean(x));
 
   const sidebarContent = (
@@ -295,13 +312,11 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="space-y-1 border-t border-[var(--border)] px-3 py-3 text-xs text-[var(--fg-muted)]">
-        <button type="button" onClick={() => navigate({ type: 'privacy' })} className="block w-full rounded px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">
-          Privacy Center
-        </button>
-        <a href="https://github.com/arjavlalk/ARKit" target="_blank" rel="noreferrer" className="block rounded px-1.5 py-1 hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">
-          GitHub Repo ↗
-        </a>
+      <div className="space-y-0.5 border-t border-[var(--border)] px-3 py-2.5 text-xs text-[var(--fg-muted)]">
+        <button type="button" onClick={() => navigate({ type: 'about' })} className="block w-full rounded px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">About ARKit</button>
+        <button type="button" onClick={() => navigate({ type: 'changelog' })} className="block w-full rounded px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">Changelog</button>
+        <button type="button" onClick={() => navigate({ type: 'privacy' })} className="block w-full rounded px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">Privacy Center</button>
+        <button type="button" onClick={() => navigate({ type: 'settings' })} className="block w-full rounded px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]">Settings</button>
       </div>
     </div>
   );
@@ -671,6 +686,56 @@ export default function App() {
                 <li>Favorites and recent history are stored only in your local <code className="font-mono">localStorage</code>.</li>
                 <li>Image exports via Canvas automatically strip hidden EXIF/GPS camera metadata.</li>
               </ul>
+            </div>
+          )}
+
+          {view.type === 'about' && (
+            <div className="ark-panel max-w-2xl space-y-4 p-6">
+              <h1 className="font-display text-xl font-bold text-[var(--fg)]">About ARKit</h1>
+              <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+                ARKit is an open, 100% client-side browser toolbox with {TOOLS.length} free utilities across {CATEGORIES.length} categories. Zero logins, zero paywalls, zero server uploads.
+              </p>
+              <a href="https://github.com/arjavlalk/ARKit" target="_blank" rel="noreferrer" className="ark-btn ark-btn-secondary !text-xs">View Source on GitHub ↗</a>
+            </div>
+          )}
+
+          {view.type === 'changelog' && (
+            <div className="ark-panel max-w-2xl space-y-4 p-6">
+              <h1 className="font-display text-xl font-bold text-[var(--fg)]">Changelog</h1>
+              <div className="space-y-3 text-xs text-[var(--fg-muted)]">
+                <div className="border-b border-[var(--border)] pb-3">
+                  <p className="font-semibold text-[var(--fg)]">v1.2 — Full 13-Category Suite ({TOOLS.length} tools)</p>
+                  <p className="mt-1">Added Passport 4×6 Grid Maker, Target-KB PDF Compressor, EPUB &amp; Excel to PDF, MCP Config Validator &amp; Secret Scanner, AGENTS.md/CLAUDE.md Generator, LINE/Telegram/WhatsApp Sticker Pack Maker, Career/ATS Resume Hub, About, Changelog, and Settings.</p>
+                </div>
+                <div>
+                  <p className="font-semibold text-[var(--fg)]">v1.0 — Initial Launch</p>
+                  <p className="mt-1">Universal Drop Zone, ⌘K Command Palette, Pipeline Studio, Offline PWA, 22 languages, HEIC, FFmpeg, and ONNX Background Removal.</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {view.type === 'settings' && (
+            <div className="ark-panel max-w-xl space-y-4 p-6 text-xs">
+              <h1 className="font-display text-xl font-bold text-[var(--fg)]">Settings</h1>
+              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+                <span>Theme</span>
+                <button type="button" onClick={() => setTheme((c) => (c === 'dark' ? 'light' : 'dark'))} className="ark-btn ark-btn-secondary !text-xs">
+                  Current: {theme === 'dark' ? 'Dark' : 'Light'} (Switch)
+                </button>
+              </div>
+              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+                <span>Language</span>
+                <select value={lang} onChange={(e) => { setLang(e.target.value); setStoredLang(e.target.value); }} className="ark-input !w-auto text-xs">
+                  {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+                </select>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Clear local Favorites &amp; Recent history</span>
+                <button type="button" onClick={() => { setFavorites([]); saveFavs([]); localStorage.removeItem('arkit:recent'); setRecent([]); }} className="ark-btn ark-btn-danger !text-xs">
+                  Clear Local Data
+                </button>
+              </div>
             </div>
           )}
 

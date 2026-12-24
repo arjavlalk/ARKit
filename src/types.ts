@@ -7,11 +7,13 @@ export type CategoryId =
   | 'data'
   | 'design'
   | 'text'
+  | 'career'
   | 'utils'
   | 'security'
   | 'media'
   | 'files'
-  | 'business';
+  | 'business'
+  | 'social';
 
 export type FileKind =
   | 'image'

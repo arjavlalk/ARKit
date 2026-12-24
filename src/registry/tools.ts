@@ -1,5 +1,13 @@
 import type { ToolDef } from '../types';
 
+const loadImgPassport = (name: 'PassportGridMaker' | 'StickerPackMaker') => () =>
+  import('../tools/images/PassportAndStickers').then((m) => ({ default: m[name] }));
+const loadPdfTarget = (name: 'PdfTargetCompress' | 'OfficeEpubToPdf') => () =>
+  import('../tools/pdf/PdfTargetCompress').then((m) => ({ default: m[name] }));
+const loadAiDev = (name: 'McpConfigValidator' | 'AgentsMdGenerator') => () =>
+  import('../tools/dev/AiDevTools').then((m) => ({ default: m[name] }));
+const loadCareer = (name: 'AtsResumeChecker' | 'ImpactBulletScorer' | 'CoverLetterAudit') => () =>
+  import('../tools/career/CareerTools').then((m) => ({ default: m[name] }));
 const loadImg = (name: 'ImageEditor' | 'ImageColorPicker' | 'FaviconGenerator' | 'PlaceholderGenerator') => () =>
   import('../tools/images/ImageWorkbench').then((m) => ({ default: m[name] }));
 const loadImgExtra = (name: 'ImageMockup' | 'CollageMaker' | 'AsciiArtTool' | 'ImageExifTool' | 'SpriteSheetPacker') => () =>
@@ -91,6 +99,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'img-ascii', name: 'Image to ASCII Art', description: 'Turn photos into monospace ASCII character art', category: 'images', icon: 'Terminal', accepts: ['image'], load: loadImgExtra('AsciiArtTool') },
   { id: 'img-exif', name: 'EXIF Viewer & Stripper', description: 'Inspect hidden metadata markers & export a clean copy', category: 'images', icon: 'Shield', accepts: ['image'], keywords: ['gps', 'metadata', 'privacy', 'scrub'], load: loadImgExtra('ImageExifTool') },
   { id: 'sprite-packer', name: 'Sprite Sheet Packer', description: 'Pack icons into one PNG sprite sheet with CSS classes', category: 'images', icon: 'Grid3x3', accepts: ['image'], load: loadImgExtra('SpriteSheetPacker') },
+  { id: 'passport-grid', name: 'Passport & USCIS 2×2 4×6 Grid', description: 'Crop USCIS 2×2 / EU 35×45 mm photos onto a printable 4×6 sheet', category: 'images', icon: 'LayoutGrid', accepts: ['image'], featured: true, load: loadImgPassport('PassportGridMaker') },
 
   // ── PDF & DOCUMENTS ────────────────────────────────────
   { id: 'pdf-merge', name: 'Merge PDFs', description: 'Combine multiple PDFs in custom order locally', category: 'pdf', icon: 'Files', accepts: ['pdf'], featured: true, load: loadPdf('PdfMerge') },
@@ -110,6 +119,9 @@ export const TOOLS: ToolDef[] = [
   { id: 'pdf-to-text', name: 'PDF to Text', description: 'Extract readable plain text from PDF documents', category: 'pdf', icon: 'FileText', accepts: ['pdf'], params: { mode: 'text' }, load: loadPdfRender },
   { id: 'pdf-reorder', name: 'Reorder PDF Pages (Visual)', description: 'View page thumbnails, reorder, rotate & remove pages', category: 'pdf', icon: 'LayoutGrid', accepts: ['pdf'], featured: true, load: loadPdfVisual('PdfVisualReorder') },
   { id: 'docx-to-pdf', name: 'Word (.docx) to PDF', description: 'Preview .docx documents locally & save as clean PDF', category: 'pdf', icon: 'FileText', accepts: ['zip'], acceptExts: ['docx'], load: loadPdfVisual('DocxToPdf') },
+  { id: 'pdf-target-kb', name: 'Compress PDF to Target KB/MB', description: 'Shrink PDFs under 200 KB, 1 MB, or 2 MB upload limits', category: 'pdf', icon: 'Minimize2', accepts: ['pdf'], featured: true, load: loadPdfTarget('PdfTargetCompress') },
+  { id: 'xlsx-to-pdf', name: 'Excel (.xlsx) to PDF', description: 'Parse .xlsx spreadsheets locally & save as printable PDF', category: 'pdf', icon: 'FileSpreadsheet', accepts: ['zip'], acceptExts: ['xlsx'], params: { mode: 'xlsx' }, load: loadPdfTarget('OfficeEpubToPdf') },
+  { id: 'epub-to-pdf', name: 'EPUB eBook to PDF', description: 'Extract & render .epub chapters into a clean printable PDF', category: 'pdf', icon: 'FileText', accepts: ['zip'], acceptExts: ['epub'], params: { mode: 'epub' }, load: loadPdfTarget('OfficeEpubToPdf') },
 
   // ── DEVELOPER & CODE ───────────────────────────────────
   { id: 'json-format', name: 'JSON Formatter & Validator', description: 'Pretty-print, indent, and validate JSON locally', category: 'dev', icon: 'Braces', accepts: ['json', 'text'], params: { mode: 'json-format' }, featured: true, load: loadDev('CodeFormatter') },
@@ -146,6 +158,8 @@ export const TOOLS: ToolDef[] = [
   { id: 'json-to-toml', name: 'JSON to TOML', description: 'Convert JSON objects into clean TOML configs', category: 'dev', icon: 'FileCode', accepts: ['json'], params: { dir: 'json-to-toml' }, load: loadDevMore('TomlTool') },
   { id: 'gitignore-gen', name: '.gitignore & License Gen', description: 'Generate Node, Next.js, Python .gitignore & MIT/Apache', category: 'dev', icon: 'FileText', load: loadDevMore('GitignoreLicenseTool') },
   { id: 'query-parser', name: 'URL Query String Parser', description: 'Break URL parameters into key-value pairs & JSON', category: 'dev', icon: 'Link2', load: loadDevMore('QueryStringTool') },
+  { id: 'mcp-validator', name: 'MCP Config & Secret Scanner', description: 'Validate mcp.json for Claude/Cursor & catch leaked API keys', category: 'dev', icon: 'ShieldCheck', accepts: ['json'], featured: true, load: loadAiDev('McpConfigValidator') },
+  { id: 'agents-md-gen', name: 'AGENTS.md & CLAUDE.md Gen', description: 'Build & convert AGENTS.md, CLAUDE.md, GEMINI.md & .cursorrules', category: 'dev', icon: 'FileCode2', featured: true, load: loadAiDev('AgentsMdGenerator') },
 
   // ── DATA & SPREADSHEETS ────────────────────────────────
   { id: 'csv-to-json', name: 'CSV to JSON', description: 'Parse CSV files into JSON with live table preview', category: 'data', icon: 'Table2', accepts: ['csv'], params: { mode: 'csv-to-json' }, featured: true, load: loadData('DataWorkbench') },
@@ -256,15 +270,21 @@ export const TOOLS: ToolDef[] = [
   { id: 'batch-rename', name: 'Batch File Renamer', description: 'Add prefixes, replace text, number & export renamed ZIP', category: 'files', icon: 'Edit3', accepts: ['any'], load: loadFiles('BatchRenamer') },
   { id: 'file-splitter', name: 'File Splitter & Joiner', description: 'Split large files into MB chunks (ZIP) or rejoin parts', category: 'files', icon: 'Scissors', accepts: ['any'], load: loadFileSplit },
 
-  // ── BUSINESS & CREATOR ─────────────────────────────────
+  // ── CAREER & RESUME ────────────────────────────────────
+  { id: 'ats-resume', name: 'ATS Resume Checker', description: 'Check resume formatting, metrics & keyword match vs JD', category: 'career', icon: 'FileCheck', accepts: ['text'], featured: true, load: loadCareer('AtsResumeChecker') },
+  { id: 'bullet-scorer', name: 'Impact Bullet Scorer', description: 'Score resume bullets for action verbs, metrics & outcomes', category: 'career', icon: 'Target', load: loadCareer('ImpactBulletScorer') },
+  { id: 'cover-letter-audit', name: 'Cover Letter Audit', description: 'Check word count, readability & cliché density locally', category: 'career', icon: 'AlignLeft', load: loadCareer('CoverLetterAudit') },
+
+  // ── BUSINESS & SOCIAL ──────────────────────────────────
   { id: 'invoice-builder', name: 'Invoice Builder', description: 'Create clean itemized invoices & print/save as PDF', category: 'business', icon: 'Receipt', load: loadBiz('InvoiceBuilder') },
-  { id: 'safe-zone', name: 'Reels / Shorts Safe-Zone', description: 'Preview 9:16 covers with IG, Shorts & TikTok UI guides', category: 'business', icon: 'Smartphone', accepts: ['image'], featured: true, load: loadBiz('SafeZonePreviewer') },
-  { id: 'social-crop', name: 'Social Media Crop Pack', description: 'Auto-crop one photo into 5 IG, YT & OG sizes as ZIP', category: 'business', icon: 'Share2', accepts: ['image'], load: loadBiz('SocialCropPack') },
-  { id: 'discord-emote', name: 'Discord Emote Optimizer', description: 'Resize & compress emotes under Discord’s 256 KB limit', category: 'business', icon: 'Smile', accepts: ['image'], params: { mode: 'discord' }, load: loadBiz('SocialCropPack') },
-  { id: 'script-timer', name: 'Script Pacing Timer', description: 'Estimate spoken duration for Reels, YouTube & podcasts', category: 'business', icon: 'Mic', load: loadBiz('ScriptTimer') },
   { id: 'utm-builder', name: 'UTM Campaign Link Builder', description: 'Build clean trackable marketing URLs with zero typos', category: 'business', icon: 'Link', load: loadBiz('UtmBuilder') },
-  { id: 'social-char-counter', name: 'Social Limit Counter', description: 'Check live X, Instagram, YouTube, LinkedIn & TikTok limits', category: 'business', icon: 'AlignLeft', load: loadBizEx('SocialCharCounter') },
-  { id: 'freelance-rate', name: 'Freelance Rate Calculator', description: 'Turn income goals & billable hours into hourly/day rates', category: 'business', icon: 'DollarSign', load: loadBizEx('FreelanceRateCalc') }
+  { id: 'freelance-rate', name: 'Freelance Rate Calculator', description: 'Turn income goals & billable hours into hourly/day rates', category: 'business', icon: 'DollarSign', load: loadBizEx('FreelanceRateCalc') },
+  { id: 'safe-zone', name: 'Reels / Shorts Safe-Zone', description: 'Preview 9:16 covers with IG, Shorts & TikTok UI guides', category: 'social', icon: 'Smartphone', accepts: ['image'], featured: true, load: loadBiz('SafeZonePreviewer') },
+  { id: 'social-crop', name: 'Social Media Crop Pack', description: 'Auto-crop one photo into 5 IG, YT & OG sizes as ZIP', category: 'social', icon: 'Share2', accepts: ['image'], load: loadBiz('SocialCropPack') },
+  { id: 'discord-emote', name: 'Discord Emote Optimizer', description: 'Resize & compress emotes under Discord’s 256 KB limit', category: 'social', icon: 'Smile', accepts: ['image'], params: { mode: 'discord' }, load: loadBiz('SocialCropPack') },
+  { id: 'sticker-pack', name: 'LINE / TG / WA Sticker Maker', description: 'Batch resize, pad margins & export spec sticker ZIP packs', category: 'social', icon: 'Sparkles', accepts: ['image'], featured: true, load: loadImgPassport('StickerPackMaker') },
+  { id: 'script-timer', name: 'Script Pacing Timer', description: 'Estimate spoken duration for Reels, YouTube & podcasts', category: 'social', icon: 'Mic', load: loadBiz('ScriptTimer') },
+  { id: 'social-char-counter', name: 'Social Limit Counter', description: 'Check live X, Instagram, YouTube, LinkedIn & TikTok limits', category: 'social', icon: 'AlignLeft', load: loadBizEx('SocialCharCounter') }
 ];
 
 export const TOOL_MAP = new Map(TOOLS.map((t) => [t.id, t]));

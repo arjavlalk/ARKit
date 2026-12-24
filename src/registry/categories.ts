@@ -1,92 +1,17 @@
 import type { CategoryMeta } from '../types';
 
 export const CATEGORIES: CategoryMeta[] = [
-  {
-    id: 'images',
-    name: 'Images',
-    shortName: 'Images',
-    description: 'Convert, compress, resize, crop, HEIC, AI bg removal, favicons, mockups & EXIF',
-    icon: 'Image',
-    accent: '#4f46e5'
-  },
-  {
-    id: 'pdf',
-    name: 'PDF & Documents',
-    shortName: 'PDF',
-    description: 'Merge, split, rotate, reorder, watermark, sign, extract text/images & metadata',
-    icon: 'FileText',
-    accent: '#dc2626'
-  },
-  {
-    id: 'dev',
-    name: 'Developer & Code',
-    shortName: 'Dev',
-    description: 'Formatters, encoders, JWT, regex, cron, CIDR, cURL converter, UUID & chmod',
-    icon: 'Code2',
-    accent: '#0284c7'
-  },
-  {
-    id: 'data',
-    name: 'Data & Spreadsheets',
-    shortName: 'Data',
-    description: 'CSV/JSON/TSV/SQL workbench, JSONPath, XPath, schema check, stats & base convert',
-    icon: 'Table2',
-    accent: '#059669'
-  },
-  {
-    id: 'design',
-    name: 'Design & CSS',
-    shortName: 'Design',
-    description: 'Colors, OKLCH, gradients, shadows, glass, clamp(), WCAG contrast, SVG & fonts',
-    icon: 'Palette',
-    accent: '#db2777'
-  },
-  {
-    id: 'text',
-    name: 'Text & Writing',
-    shortName: 'Text',
-    description: 'Counters, cases, line cleaners, diff, Markdown + KaTeX, ciphers & extractors',
-    icon: 'AlignLeft',
-    accent: '#7c3aed'
-  },
-  {
-    id: 'utils',
-    name: 'Utilities & Calculators',
-    shortName: 'Utilities',
-    description: 'Unit converters, scientific calc, EMI/SIP/ROI, dates, world clock, timer & QR',
-    icon: 'Calculator',
-    accent: '#d97706'
-  },
-  {
-    id: 'security',
-    name: 'Security & Privacy',
-    shortName: 'Security',
-    description: 'Passwords, passphrases, MD5/SHA/HMAC, AES-GCM encryption, TOTP 2FA & tokens',
-    icon: 'ShieldCheck',
-    accent: '#0d9488'
-  },
-  {
-    id: 'media',
-    name: 'Media (Audio & Video)',
-    shortName: 'Media',
-    description: 'Audio trim/normalize/tone/WAV, FFmpeg video convert, frames, GIF & subtitles',
-    icon: 'Clapperboard',
-    accent: '#e11d48'
-  },
-  {
-    id: 'files',
-    name: 'Files & Archives',
-    shortName: 'Files',
-    description: 'ZIP create/extract, magic-byte detector, hex viewer, checksums, dupes & rename',
-    icon: 'FolderArchive',
-    accent: '#475569'
-  },
-  {
-    id: 'business',
-    name: 'Business & Creator',
-    shortName: 'Creator',
-    description: 'Invoices, freelance rates, safe-zones, social crops, script timer & Discord emotes',
-    icon: 'Briefcase',
-    accent: '#2563eb'
-  }
+  { id: 'images', name: 'Images', shortName: 'Images', description: 'Convert, compress, resize, crop, HEIC, AI bg removal, passport 4×6 & mockups', icon: 'Image', accent: '#3b82f6' },
+  { id: 'pdf', name: 'PDF & Documents', shortName: 'PDF', description: 'Merge, split, visual reorder, target-KB compress, sign, DOCX/EPUB/XLSX to PDF', icon: 'FileText', accent: '#ef4444' },
+  { id: 'data', name: 'Data & Spreadsheets', shortName: 'Data', description: 'CSV/JSON/TSV/SQL workbench, JSONPath, XPath, schema check, stats & base convert', icon: 'Table2', accent: '#84cc16' },
+  { id: 'dev', name: 'Developer & Code', shortName: 'Developer', description: 'Formatters, encoders, JWT, regex, MCP validator, AGENTS.md, cron, CIDR & cURL', icon: 'Code2', accent: '#818cf8' },
+  { id: 'text', name: 'Text & Writing', shortName: 'Text', description: 'Counters, cases, line cleaners, diff, Markdown + KaTeX, ciphers & extractors', icon: 'AlignLeft', accent: '#eab308' },
+  { id: 'design', name: 'Design & CSS', shortName: 'Design', description: 'Colors, OKLCH, gradients, shadows, glass, clip-path, WCAG contrast, SVG & fonts', icon: 'Palette', accent: '#ec4899' },
+  { id: 'career', name: 'Career & Resume', shortName: 'Career', description: 'ATS resume checks, impact bullet scoring and cover letter audits locally', icon: 'Briefcase', accent: '#10b981' },
+  { id: 'files', name: 'Files & Archives', shortName: 'Files', description: 'ZIP create/extract, magic-byte detector, hex viewer, checksums, dupes & split', icon: 'FolderArchive', accent: '#14b8a6' },
+  { id: 'utils', name: 'Utilities & Calculators', shortName: 'Utilities', description: 'Unit converters, scientific calc, EMI/SIP/ROI, dates, world clock, timer & QR', icon: 'Calculator', accent: '#f97316' },
+  { id: 'business', name: 'Business & Finance', shortName: 'Business', description: 'Printable invoices, freelance rate calculator & UTM campaign link builder', icon: 'Receipt', accent: '#f59e0b' },
+  { id: 'social', name: 'Social & Creator', shortName: 'Social', description: 'Reels/Shorts safe-zone, LINE/Telegram/WA sticker packs, social crops & script timer', icon: 'Share2', accent: '#f43f5e' },
+  { id: 'security', name: 'Security & Privacy', shortName: 'Security', description: 'Passwords, passphrases, bcrypt, MD5/SHA/HMAC, AES-GCM encryption & TOTP 2FA', icon: 'ShieldCheck', accent: '#06b6d4' },
+  { id: 'media', name: 'Media (Audio & Video)', shortName: 'Media', description: 'Audio trim/WAV, FFmpeg video convert, frames, GIF, screen recorder & subtitles', icon: 'Clapperboard', accent: '#a855f7' }
 ];
