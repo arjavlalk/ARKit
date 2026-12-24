@@ -1,6 +1,8 @@
 import type { ToolDef } from '../types';
 import { PERMUTATION_TOOLS } from './permutations';
 
+const loadSocialMore = (name: 'YouTubeThumbnailTool' | 'YouTubeTimestampTool' | 'YouTubeEmbedGen' | 'InstagramGridSplitter' | 'SocialQuoteCard' | 'HashtagCleaner') => () =>
+  import('../tools/business/SocialCreatorMore').then((m) => ({ default: m[name] }));
 const loadSecMore = (name: 'PiiRedactor' | 'RsaKeyGenerator') => () =>
   import('../tools/security/PrivacyMore').then((m) => ({ default: m[name] }));
 const loadImgRedact = (name: 'ImageRedactTool' | 'CodeToImageStudio') => () =>
@@ -322,7 +324,13 @@ const CORE_TOOLS: ToolDef[] = [
   { id: 'sticker-pack', name: 'LINE / TG / WA Sticker Maker', description: 'Batch resize, pad margins & export spec sticker ZIP packs', category: 'social', icon: 'Sparkles', accepts: ['image'], featured: true, load: loadImgPassport('StickerPackMaker') },
   { id: 'script-timer', name: 'Script Pacing Timer', description: 'Estimate spoken duration for Reels, YouTube & podcasts', category: 'social', icon: 'Mic', load: loadBiz('ScriptTimer') },
   { id: 'social-char-counter', name: 'Social Limit Counter', description: 'Check live X, Instagram, YouTube, LinkedIn & TikTok limits', category: 'social', icon: 'AlignLeft', load: loadBizEx('SocialCharCounter') },
-  { id: 'thread-splitter', name: 'Social Thread Splitter', description: 'Break long text into numbered 280-char X / Threads posts', category: 'social', icon: 'AlignLeft', load: loadFinal('ThreadSplitter') }
+  { id: 'thread-splitter', name: 'Social Thread Splitter', description: 'Break long text into numbered 280-char X / Threads posts', category: 'social', icon: 'AlignLeft', load: loadFinal('ThreadSplitter') },
+  { id: 'yt-thumbnail', name: 'YouTube Thumbnail Downloader', description: 'Preview & download MaxRes, SD & HQ thumbnails from any YT URL', category: 'social', icon: 'Image', featured: true, load: loadSocialMore('YouTubeThumbnailTool') },
+  { id: 'yt-timestamp', name: 'YouTube Timestamp & Chapters', description: 'Generate ?t= deep links & format 0:00 description chapters', category: 'social', icon: 'Clock', load: loadSocialMore('YouTubeTimestampTool') },
+  { id: 'yt-embed', name: 'YouTube Embed Code Generator', description: 'Build responsive privacy-enhanced youtube-nocookie iframes', category: 'social', icon: 'Code2', load: loadSocialMore('YouTubeEmbedGen') },
+  { id: 'ig-grid-splitter', name: 'Instagram 3×3 Grid Splitter', description: 'Slice one photo into seamless 3×1/3×2/3×3 IG grid tiles ZIP', category: 'social', icon: 'LayoutGrid', accepts: ['image'], load: loadSocialMore('InstagramGridSplitter') },
+  { id: 'social-quote-card', name: 'Social Quote Card Maker', description: 'Turn quotes or short posts into styled 1200×675 PNG cards', category: 'social', icon: 'TextQuote', load: loadSocialMore('SocialQuoteCard') },
+  { id: 'hashtag-cleaner', name: 'Hashtag Cleaner & Formatter', description: 'Deduplicate, normalize & count #hashtags for IG/TikTok/YT', category: 'social', icon: 'Hash', load: loadSocialMore('HashtagCleaner') }
 ];
 
 const CORE_IDS = new Set(CORE_TOOLS.map((t) => t.id));
