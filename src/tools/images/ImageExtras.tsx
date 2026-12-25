@@ -27,12 +27,15 @@ export function ImageMockup({ initialFiles }: ToolProps) {
   const exportPng = async () => {
     if (!file) return;
     const img = await loadImageFile(file);
-    const barH = frame === 'none' ? 0 : 40;
     const scale = Math.max(1, Math.min(2, 1600 / img.naturalWidth));
     const iw = Math.round(img.naturalWidth * scale);
     const ih = Math.round(img.naturalHeight * scale);
-    const cw = iw + padding * 2;
-    const ch = ih + barH + padding * 2;
+    const uiScale = iw / 640;
+    const pad = Math.round(padding * 0.85 * uiScale);
+    const rad = Math.round(radius * uiScale);
+    const barH = frame === 'none' ? 0 : Math.round(36 * uiScale);
+    const cw = iw + pad * 2;
+    const ch = ih + barH + pad * 2;
 
     const c = document.createElement('canvas');
     c.width = cw; c.height = ch;
@@ -46,38 +49,39 @@ export function ImageMockup({ initialFiles }: ToolProps) {
     ctx.fillRect(0, 0, cw, ch);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.38)';
-    ctx.shadowBlur = 42;
-    ctx.shadowOffsetY = 18;
+    ctx.shadowColor = 'rgba(0,0,0,0.42)';
+    ctx.shadowBlur = Math.round(38 * uiScale);
+    ctx.shadowOffsetY = Math.round(16 * uiScale);
     ctx.beginPath();
-    ctx.roundRect(padding, padding, iw, ih + barH, radius);
+    ctx.roundRect(pad, pad, iw, ih + barH, rad);
     ctx.fillStyle = frame === 'macos-dark' ? '#18181b' : '#f8fafc';
     ctx.fill();
     ctx.restore();
 
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(padding, padding, iw, ih + barH, radius);
+    ctx.roundRect(pad, pad, iw, ih + barH, rad);
     ctx.clip();
 
     if (frame !== 'none') {
       ctx.fillStyle = frame === 'macos-dark' ? '#18181b' : '#f1f5f9';
-      ctx.fillRect(padding, padding, iw, barH);
+      ctx.fillRect(pad, pad, iw, barH);
+      const dotR = 5 * uiScale;
       ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => {
         ctx.beginPath();
-        ctx.arc(padding + 20 + i * 18, padding + barH / 2, 5.5, 0, Math.PI * 2);
+        ctx.arc(pad + (18 + i * 16) * uiScale, pad + barH / 2, dotR, 0, Math.PI * 2);
         ctx.fillStyle = col;
         ctx.fill();
       });
       if (urlBar) {
-        ctx.fillStyle = frame === 'macos-dark' ? 'rgba(255,255,255,0.6)' : '#475569';
-        ctx.font = '500 13px Inter, system-ui, sans-serif';
+        ctx.fillStyle = frame === 'macos-dark' ? 'rgba(255,255,255,0.65)' : '#475569';
+        ctx.font = `500 ${Math.round(12 * uiScale)}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(urlBar, padding + iw / 2, padding + barH / 2);
+        ctx.fillText(urlBar, pad + iw / 2, pad + barH / 2);
       }
     }
-    ctx.drawImage(img, padding, padding + barH, iw, ih);
+    ctx.drawImage(img, pad, pad + barH, iw, ih);
     ctx.restore();
 
     downloadBlob(await canvasToBlob(c, 'image/png', 1), 'mockup.png');
@@ -89,8 +93,8 @@ export function ImageMockup({ initialFiles }: ToolProps) {
         <FileDrop accept="image/*" title="Drop a screenshot to frame in a sleek mockup" onFiles={(f) => setFile(f[0])} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-          <div className="flex items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] p-6" style={{ background: gradient }}>
-            <div style={{ padding: Math.round(padding * 0.45), borderRadius: radius }} className="w-full max-w-2xl">
+          <div className="flex items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)]" style={{ background: gradient, padding: Math.round(padding * 0.85) }}>
+            <div className="w-full max-w-2xl">
               <div className="overflow-hidden shadow-2xl" style={{ borderRadius: radius, background: frame === 'macos-dark' ? '#18181b' : '#f8fafc' }}>
                 {frame !== 'none' && (
                   <div className={`flex h-9 items-center gap-2 px-3.5 ${frame === 'macos-dark' ? 'bg-zinc-900 text-zinc-400' : 'bg-slate-100 text-slate-600'}`}>
