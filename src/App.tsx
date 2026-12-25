@@ -20,6 +20,7 @@ import { ToolCard } from './components/ToolCard';
 import { CommandPalette } from './components/CommandPalette';
 import { UniversalDropZone } from './components/UniversalDropZone';
 import { PipelineStudio } from './components/PipelineStudio';
+import { GithubStarToast } from './components/GithubStarToast';
 import { getFavorites, getRecent, getStoredTheme, pushRecent, setFavorites as saveFavs, setStoredTheme } from './lib/storage';
 import { getLangStrings, getStoredLang, LANGUAGES, setStoredLang } from './lib/i18n';
 import type { CategoryId, ToolDef } from './types';
@@ -96,6 +97,7 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
   const [recent, setRecent] = useState<string[]>(() => getRecent());
+  const [toolsOpenedCount, setToolsOpenedCount] = useState(0);
   const [filterText, setFilterText] = useState('');
 
   const [view, setView] = useState<View>(() => {
@@ -156,6 +158,7 @@ export default function App() {
   const openTool = (id: string, payload?: { files?: File[]; text?: string }) => {
     if (!TOOL_MAP.has(id)) return;
     setRecent(pushRecent(id));
+    setToolsOpenedCount((c) => c + 1);
     setView({ type: 'tool', id, files: payload?.files, text: payload?.text });
     window.location.hash = `#/tool/${id}`;
     setSidebarOpen(false);
@@ -824,6 +827,7 @@ export default function App() {
         recent={recent}
         onSelect={openTool}
       />
+      <GithubStarToast toolsOpened={toolsOpenedCount} />
     </div>
   );
 }
